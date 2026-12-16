@@ -19,7 +19,7 @@ Menampilkan sapaan, **skor performa** Anda dibandingkan standar 75%, dan daftar 
 
 1. Buka menu **Class Offering**.
 2. Pada kartu offering yang diinginkan, klik **Apply Now**.
-3. Di jendela **Pilih Jadwal Mengajar**, pilih salah satu preferensi hari dan waktu. (Jika hanya ada satu pilihan, pilihan itu otomatis terpilih.)
+3. Di jendela **Pilih Jadwal Mengajar**, pilih salah satu preferensi hari, waktu, dan jam (format 24 jam). (Jika hanya ada satu pilihan, pilihan itu otomatis terpilih.)
 4. Klik **Konfirmasi & Apply**.
 
 > **Catatan:**

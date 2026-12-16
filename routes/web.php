@@ -79,6 +79,7 @@ Route::middleware('auth')->group(function () {
         ->name('classmanagement.students.remove');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
     Route::put('/settings/class-types', [SettingController::class, 'updateClassTypes'])->name('settings.class-types');
+    Route::put('/settings/offering-times', [SettingController::class, 'updateOfferingTimes'])->name('settings.offering-times');
     Route::get('/revenue', [RevenueController::class, 'index'])->name('revenue');
     Route::get('/schedule', function () {
         return Inertia::render('Schedule/Index');

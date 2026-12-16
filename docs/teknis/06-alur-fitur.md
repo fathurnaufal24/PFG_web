@@ -42,7 +42,7 @@ Kotak bergaris putus-putus = **belum ada kode backend** untuk pindah ke tahap te
 ### 1. Admin membuat Class Offering
 
 - **Halaman:** `/classoffering` → tombol tambah → modal Create.
-- **Isi form:** course, tipe (trial/regular/private), level, period, order, jadwal rencana, deadline (opsional, centang *has deadline*), catatan, dan minimal satu **preferensi** hari + waktu (Senin–Minggu × Pagi/Siang/Sore/Malam).
+- **Isi form:** course, tipe (trial/regular/private), level, period, order, jadwal rencana, deadline (opsional, centang *has deadline*), catatan, dan minimal satu **preferensi** hari + waktu (Senin–Minggu × Pagi/Siang/Sore/Malam) + jam dalam format 24 jam sesuai opsi yang diatur di Settings.
 - Kapasitas siswa (`student`) diisi otomatis dari [Settings](#settings-maks-siswa-per-tipe-kelas).
 - Deadline harus sebelum jadwal rencana.
 - **Kode:** `ClassOffering/Index.tsx` → `handleSubmit` → `ClassOfferingController@store`.
@@ -84,7 +84,7 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 ### 6. Admin Set Time (membuat jadwal)
 
 - Di tab Lesson Plan, admin klik **Set Time** pada kelas `inactive`.
-- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default 09:00; 10 pertemuan.
+- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default diambil dari jam pada `preferred_time` (jika ada, fallback `09:00`); 10 pertemuan.
 - Admin bisa mengubah tanggal mulai, jam, dan jumlah pertemuan (1–20).
 - Sistem membuat jadwal **mingguan** di `class_schedules` (jadwal lama dihapus jika Set Time diulang).
 - **Kode:** `openSetTimeModal` / `handleSetTimeSubmit` → `ClassManagementController@setTime`.
@@ -115,12 +115,13 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 - Di halaman `/notifications`: klik notifikasi → ditandai dibaca + pindah ke link tujuan; ada tombol tandai semua dibaca.
 - **Kode:** `Notification` model, `NotificationController`, `Notification/Index.tsx`, `Sidebar.tsx`.
 
-## Settings (maks. siswa per tipe kelas)
+## Settings (maks. siswa & opsi jam offering)
 
 - Hanya admin, menu **Settings** di Sidebar.
 - Mengatur kapasitas siswa untuk tipe trial (default 5), regular (8), private (1).
-- Nilai dipakai saat membuat kelas/offering baru, atau saat tipe kelas diubah. Kelas lama tidak ikut berubah.
-- **Kode:** `ClassTypeSetting`, `SettingController`, `Setting/Index.tsx`.
+- Mengatur opsi jam (format 24 jam) untuk masing-masing periode waktu Class Offering: Pagi (`Morning`), Siang (`Afternoon`), Sore (`Evening`), dan Malam (`Night`).
+- Nilai kapasitas dipakai saat membuat kelas/offering baru, atau saat tipe kelas diubah. Kelas lama tidak ikut berubah.
+- **Kode:** `ClassTypeSetting`, `OfferingTimeSetting`, `SettingController`, `Setting/Index.tsx`.
 
 ## Dashboard per Role
 

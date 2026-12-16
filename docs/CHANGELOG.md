@@ -18,6 +18,14 @@ Tanda **(Admin)**, **(Teacher)**, atau **(Student)** menunjukkan peran yang terd
 
 ---
 
+## 15 Desember 2026 — Pengaturan jam preferensi Class Offering
+
+- ✨ **New (Admin):** Pengaturan opsi jam (format 24 jam) untuk masing-masing periode waktu (**Pagi**, **Siang**, **Sore**, **Malam**) di halaman **Settings**.
+- ⚡ **Improved (Admin):** Form tambah/edit **Class Offering** kini memiliki dropdown pemilihan jam (24 jam) di samping pilihan waktu pada Schedule Preferences, terisi sesuai pengaturan di Settings.
+- ⚡ **Improved:** Jam yang dipilih tampil di kartu offering, daftar pelamar, modal lamaran guru, serta otomatis menjadi jam awal bawaan pada **Set Time** di Class Management setelah guru disetujui.
+- 🛠️ **Technical:** Tabel baru `offering_time_settings`, jalankan `php artisan migrate`. Seluruh database seeder (`CourseSeeder`, `UserSeeder`, `ClassOfferingSeeder`, `ClassManagementSeeder`) diselaraskan dengan skema & alur controller terbaru dan dibuat idempoten; `TeacherSeeder` kosong dihapus.
+  File utama: `OfferingTimeSetting.php`, `SettingController.php`, `ClassOfferingController.php`, `UserSeeder.php`
+
 ## 12 November 2026 — Tema gelap & terang
 
 - ✨ **New:** Tema gelap dan terang. Secara bawaan tampilan mengikuti tema perangkat (OS/browser), dan Anda bisa memilih sendiri **Sistem**, **Terang**, atau **Gelap** lewat pilihan tema di menu samping (dan di halaman lupa/reset kata sandi). Pilihan diingat di browser.

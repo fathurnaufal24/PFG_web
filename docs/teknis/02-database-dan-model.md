@@ -28,7 +28,7 @@ erDiagram
     students ||--o{ class_students : ikut
 ```
 
-`class_type_settings` berdiri sendiri (tanpa relasi), menyimpan batas maksimal siswa per tipe kelas.
+`class_type_settings` dan `offering_time_settings` berdiri sendiri (tanpa relasi), masing-masing menyimpan batas maksimal siswa per tipe kelas dan opsi jam (24 jam) per periode waktu untuk Class Offering.
 
 ---
 
@@ -136,7 +136,7 @@ Migration: `2026_05_24_150503_create_class_offerings_table.php`. Penawaran kelas
 | `student` | integer, default 0 | Kapasitas siswa (diisi otomatis dari `class_type_settings`) |
 | `schedule_at` | datetime, nullable | Rencana jadwal mulai |
 | `note` | longText, nullable | Catatan |
-| `preferences` | json, nullable | Pilihan hari & waktu, contoh: `[{"day":"Monday","time":"Morning"}, ...]` |
+| `preferences` | json, nullable | Pilihan hari, periode waktu & jam (24 jam), contoh: `[{"day":"Monday","time":"Morning","hour":"09:00"}, ...]` |
 | `is_archived` | boolean, default **true** | Diarsipkan atau tidak (controller mengisi `false` saat create) |
 | `close_offering` | datetime, nullable | Batas waktu melamar. `null` = tanpa batas |
 
@@ -177,9 +177,9 @@ Migration: `2026_05_22_083151_create_class_management_table.php`. Kelas yang sud
 | `schedule_at` | datetime, nullable | Jadwal pertemuan pertama |
 | `note` | longText | Catatan (wajib ada, controller mengisi `''` jika kosong) |
 | `preferred_day` | string, nullable | Hari pilihan guru dari offering, mis. `Monday` |
-| `preferred_time` | string, nullable | Waktu pilihan guru, mis. `Morning` |
+| `preferred_time` | string, nullable | Waktu & jam pilihan guru, mis. `Morning (09:00)` (atau `Morning` pada data lama) |
 | `status` | string, default `inactive` | Tahap kelas (lihat tabel status di bawah) |
-| `planned` | boolean, default false | Belum dipakai di logika (hanya diisi seeder) |
+| `planned` | boolean, default false | Belum dipakai di logika |
 
 **Status kelas:**
 
@@ -246,7 +246,7 @@ Migration: `2026_10_06_165925_create_class_students_table.php`. Tabel penghubung
 
 Unique: (`class_management_id`, `student_id`). Relasi: `classManagement()`, `student()`.
 
-> Tabel ini sudah dibaca oleh Dashboard student, tetapi **belum ada kode yang mengisinya** (route enroll/tambah siswa belum punya method di controller). Lihat [08-catatan](08-catatan-dan-masalah.md).
+> Tabel ini sudah dibaca oleh Dashboard student dan diisi data contoh oleh `UserSeeder`, tetapi **belum ada endpoint/UI** untuk mendaftarkan siswa ke kelas (route enroll/tambah siswa belum punya method di controller). Lihat [08-catatan](08-catatan-dan-masalah.md).
 
 ### `notifications` — Model `Notification`
 
@@ -278,6 +278,22 @@ Model:
 - Konstanta `TYPES = ['trial', 'regular', 'private']`
 - `maxStudentFor(string $type): int` → ambil `max_student` untuk tipe tersebut (0 jika tidak ada). Dipanggil saat membuat/mengubah tipe kelas atau offering.
 
+### `offering_time_settings` — Model `OfferingTimeSetting`
+
+Migration: `2026_12_15_000000_create_offering_time_settings_table.php`. Migration ini langsung mengisi opsi jam bawaan (format 24 jam).
+
+| Kolom | Tipe | Default dari migration |
+|-------|------|------------------------|
+| `period` | string, unique | `Morning` / `Afternoon` / `Evening` / `Night` |
+| `times` | json | `["08:00","09:00","10:00"]` / `["12:00","13:00","14:00"]` / `["15:00","16:00","17:00"]` / `["19:00","20:00"]` |
+
+Model:
+- Konstanta `PERIODS = ['Morning', 'Afternoon', 'Evening', 'Night']` dan `DEFAULTS`
+- `$casts`: `times` → array
+- `normalizeTimes(array $times): array` → menghapus duplikat dan mengurutkan jam naik
+- `optionsByPeriod(): array` → mengembalikan map `period => string[]` (fallback ke `DEFAULTS` jika baris belum ada di DB)
+- `timesFor(string $period): array` → mengembalikan daftar jam untuk periode tertentu
+
 ---
 
 ## Tabel yang Belum Dipakai
@@ -306,25 +322,23 @@ Jalankan dengan `php artisan db:seed` atau `php artisan migrate:fresh --seed`.
 
 | File | Fungsi |
 |------|--------|
-| `DatabaseSeeder.php` | Memanggil `CourseSeeder` lalu `UserSeeder` |
-| `CourseSeeder.php` | Membuat 4 course: `EQD` (Emotional Quotient Development), `QV` (Quranic Vibrance), `LP` (Language Project), `CPF` (Coaching Positive Future) |
-| `UserSeeder.php` | Membuat akun dummy + 3 course tambahan + 3 kelas (detail di bawah) |
-| `ClassManagementSeeder.php` | Membuat 20 kelas acak. **Tidak dipanggil** oleh `DatabaseSeeder`; jalankan manual: `php artisan db:seed --class=ClassManagementSeeder`. Bisa gagal jika kombinasi acak menghasilkan ID kelas yang sama. |
-| `TeacherSeeder.php` | Kosong |
+| `DatabaseSeeder.php` | Memanggil `CourseSeeder`, `UserSeeder`, lalu `ClassOfferingSeeder` |
+| `CourseSeeder.php` | Membuat 7 course secara idempoten (`firstOrCreate`): `EQD`, `QV`, `LP`, `CPF`, `STEM`, `IF`, `ILC` |
+| `UserSeeder.php` | Membuat akun dummy secara idempoten + 3 kelas contoh (`STEM-1.1`, `IF-3.3`, `ILC-1.2`) lengkap dengan kapasitas dari `ClassTypeSetting`, `ClassSchedule`, `LessonPlan`, dan pendaftaran siswa (`ClassStudent`) |
+| `ClassOfferingSeeder.php` | Membuat 3 contoh `ClassOffering` (terbuka dengan deadline + lamaran pending, terbuka tanpa deadline, dan arsip yang diterima) beserta `ClassOfferingTeacher` & `Notification` |
+| `ClassManagementSeeder.php` | Membuat 20 kelas contoh dengan ID unik (anti-tabrakan), kapasitas dari `ClassTypeSetting`, `preferred_day`/`preferred_time` (dengan jam 24 jam), serta `ClassSchedule` dan `LessonPlan` yang konsisten. **Tidak dipanggil** oleh `DatabaseSeeder`; jalankan manual: `php artisan db:seed --class=ClassManagementSeeder` |
 
 **Isi `UserSeeder`:**
 
-| Akun | Profil | Kelas yang dibuat |
-|------|--------|-------------------|
-| `admin@localhost.com` / `admin123` | Curriculum "Admin" | – |
-| `teacher1@localhost.com` / `teacher123` | Teacher "Guru Besar", performance 67.67 | `STEM-1.1`, trial, status `inactive` |
-| `teacher2@localhost.com` / `teacher123` | Teacher "Guru Sedang" | `IF-3.3`, regular, status `active` |
-| `teacher3@localhost.com` / `teacher123` | Teacher "Guru Kecil" | `ILC-1.2`, private, status `report` |
-| `student1@localhost.com` / `student123` | Student "Muhammad Al-Fatih" | – |
-| `student2@localhost.com` / `student123` | Student "Reza Alfian" | – |
-| `student3@localhost.com` / `student123` | Student "Aisyah Putri" | – |
-
-Course tambahan dari `UserSeeder`: `STEM` (STEM Creativity), `IF` (Islamic Finance), `ILC` (Islamic Leadership and Collaborration).
+| Akun | Profil | Kelas / Pendaftaran |
+|------|--------|---------------------|
+| `admin@localhost.com` / `admin123` | Curriculum "Admin Kurikulum" | – |
+| `teacher1@localhost.com` / `teacher123` | Teacher "Guru Besar", performance 67.67 | `STEM-1.1`, trial, status `inactive` (menunggu Set Time) |
+| `teacher2@localhost.com` / `teacher123` | Teacher "Guru Sedang", performance 82.50 | `IF-3.3`, regular, status `active` (10 jadwal + Lesson Plan) |
+| `teacher3@localhost.com` / `teacher123` | Teacher "Guru Kecil", performance 91.25 | `ILC-1.2`, private, status `report` (8 jadwal + Lesson Plan) |
+| `student1@localhost.com` / `student123` | Student "Muhammad Al-Fatih" | `enrolled` di `IF-3.3`, `pending` di `STEM-1.1` |
+| `student2@localhost.com` / `student123` | Student "Reza Alfian" | `enrolled` di `IF-3.3` |
+| `student3@localhost.com` / `student123` | Student "Aisyah Putri" | `enrolled` di `ILC-1.2` |
 
 ## Factory
 

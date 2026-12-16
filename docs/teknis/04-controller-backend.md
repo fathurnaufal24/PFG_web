@@ -181,13 +181,13 @@ File: `app/Http/Controllers/ClassOfferingController.php`. Mengelola penawaran ke
 | `schedule_at` / `schedule_display` | Format input / format tampilan |
 | `close_offering` / `close_offering_display` | Deadline (format input / tampilan) |
 | `is_archived`, `is_expired` | Status arsip / sudah lewat deadline |
-| `preferences` | `[{index, day, time, label}]` |
+| `preferences` | `[{index, day, time, hour, label}]` |
 | `applied_teachers` | Lamaran `pending`: `{id, teacher_id, teacher_name, status, applied_at, selected_preference}` |
 | `accepted_teacher` | Lamaran `accepted` atau `null` |
 | `has_applied`, `application_status`, `selected_preference` | Khusus teacher: status lamarannya sendiri |
 | `can_apply` | Teacher, belum melamar, tidak diarsip, belum lewat deadline |
 
-4. **Render:** `ClassOffering/Index` dengan `offerings`, `courses`, `isAdmin`, `canCreate`/`canEdit`/`canDelete` (= admin), `unreadCount`.
+4. **Render:** `ClassOffering/Index` dengan `offerings`, `courses`, `timeOptions` (dari `OfferingTimeSetting::optionsByPeriod()`), `isAdmin`, `canCreate`/`canEdit`/`canDelete` (= admin), `unreadCount`.
 
 ### `store(Request $request)`
 
@@ -204,7 +204,7 @@ File: `app/Http/Controllers/ClassOfferingController.php`. Mengelola penawaran ke
 | `close_offering` | opsional, tanggal setelah sekarang |
 | `note` | opsional |
 | `is_archived`, `has_deadline` | boolean |
-| `preferences` | wajib, array minimal 1; tiap item wajib `day` & `time` |
+| `preferences` | wajib, array minimal 1; tiap item wajib `day`, `time` (`Morning`/`Afternoon`/`Evening`/`Night`), dan `hour` (`HH:MM` 24 jam, wajib jika periode memiliki opsi jam di Settings) |
 
 - Aturan tambahan: jika `has_deadline` dicentang, `close_offering` wajib diisi; `close_offering` harus **sebelum** `schedule_at`.
 - Otomatis: `student` dari `ClassTypeSetting`, `curriculum_id` = profil curriculum admin (fallback `1`), `close_offering` dikosongkan jika `has_deadline` false.
@@ -233,7 +233,7 @@ Admin. Menghapus semua lamaran lalu offering-nya.
   1. Lamaran yang dipilih → status `accepted`, `approved_at = now()`.
   2. Semua lamaran `pending` lain untuk offering ini → kirim notifikasi `class_offering_rejected` ("Mohon maaf anda belum diterima") lalu **hapus** lamarannya.
   3. Kirim notifikasi `class_offering_accepted` ("Selamat anda diterima!", link ke `/classmanagement`) ke guru yang diterima.
-  4. Buat `ClassManagement` baru dari data offering: course, teacher, level, period, order, type, student, schedule_at, note, `session = 0`, `status = 'inactive'`, `preferred_day` & `preferred_time` dari preferensi yang dipilih guru.
+  4. Buat `ClassManagement` baru dari data offering: course, teacher, level, period, order, type, student, schedule_at, note, `session = 0`, `status = 'inactive'`, `preferred_day` & `preferred_time` (format `"{time} ({hour})"` bila `hour` tersedia) dari preferensi yang dipilih guru.
   5. Offering → `is_archived = true`.
 - Jika ID kelas bentrok (sudah ada kelas dengan subject-period.order sama), transaksi batal dan muncul pesan error dari model.
 - **Hasil:** "Teacher approved successfully. Class Management created."
@@ -281,8 +281,9 @@ File: `app/Http/Controllers/SettingController.php`. Semua method hanya untuk adm
 
 | Method | Fungsi |
 |--------|--------|
-| `index()` | Kirim `classTypes = [{type, max_student}]` untuk 3 tipe kelas → render `Setting/Index` |
+| `index()` | Kirim `classTypes = [{type, max_student}]` untuk 3 tipe kelas dan `offeringTimes = [{period, times}]` untuk 4 periode waktu → render `Setting/Index` |
 | `updateClassTypes(Request)` | Validasi `settings[]` (`type` harus salah satu `TYPES`, `max_student` 1–100), simpan dengan `updateOrCreate`. Pesan: "Settings saved. New classes will use these limits." |
+| `updateOfferingTimes(Request)` | Validasi `periods[]` (`period` harus salah satu `PERIODS`, `times.*` format 24 jam `HH:MM`), normalisasi (unik & urut) lalu simpan dengan `updateOrCreate`. Pesan: "Offering time options saved." |
 
 Perubahan hanya berlaku untuk kelas/offering **baru** (atau saat tipe kelas diubah). Kelas lama tidak ikut berubah.
 

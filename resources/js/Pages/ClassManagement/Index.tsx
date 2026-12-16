@@ -382,9 +382,11 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
         const day = String(defaultDate.getDate()).padStart(2, '0');
         const formattedDate = `${year}-${month}-${day}`;
 
+        const matchedHour = classItem?.preferred_time?.match(/\b([01]\d|2[0-3]):[0-5]\d\b/)?.[0];
+
         setSetTimeData({
             start_date: formattedDate,
-            start_time: '09:00',
+            start_time: matchedHour || '09:00',
             start_this_week: false,
             meeting_count: 10,
         });

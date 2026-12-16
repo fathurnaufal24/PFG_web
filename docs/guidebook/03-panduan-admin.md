@@ -10,22 +10,36 @@ Settings, class offering, menerima/menolak guru, membuat kelas, dan mengatur jad
 
 Menampilkan jumlah total **kelas**, **guru**, dan **siswa** yang terdaftar.
 
-## 2. Mengatur kapasitas siswa per tipe kelas (Settings)
+## 2. Mengatur kapasitas siswa & opsi jam offering (Settings)
 
-Admin menentukan berapa siswa maksimal untuk setiap tipe kelas. Nilai ini **otomatis dipakai** setiap kali kelas atau class offering baru dibuat, sehingga kapasitas tidak perlu diisi manual.
+Admin menentukan berapa siswa maksimal untuk setiap tipe kelas, serta daftar opsi jam (format 24 jam) untuk tiap periode waktu pada Class Offering.
 
 > **Prasyarat:** Masuk sebagai admin.
+
+### A. Kapasitas siswa per tipe kelas
+
+Nilai ini **otomatis dipakai** setiap kali kelas atau class offering baru dibuat, sehingga kapasitas tidak perlu diisi manual.
 
 1. Buka menu **Settings**.
 2. Ubah angka untuk **Trial**, **Regular**, dan/atau **Private** (1–100).
 3. Klik **Save**.
 
+### B. Opsi jam untuk Class Offering (Pagi, Siang, Sore, Malam)
+
+Opsi jam yang disimpan di sini akan muncul di dropdown jam (format 24 jam) saat admin menambah atau mengedit Schedule Preferences di Class Offering.
+
+1. Di halaman **Settings**, gulir ke bagian **Class offering time options**.
+2. Pada periode **Pagi** (*Morning*), **Siang** (*Afternoon*), **Sore** (*Evening*), atau **Malam** (*Night*), pilih jam dan menit (format 24 jam), lalu klik **Add** untuk menambahkannya sebagai opsi.
+3. Klik ikon **×** pada chip jam jika ingin menghapus opsi tersebut.
+4. Klik **Save**.
+
 > **Catatan:**
-> - Nilai awal: Trial 5, Regular 8, Private 1.
-> - Perubahan **tidak** mengubah kapasitas kelas yang sudah ada. Kapasitas kelas lama hanya ikut diperbarui jika tipe kelasnya diganti.
+> - Nilai awal kapasitas: Trial 5, Regular 8, Private 1.
+> - Opsi jam bawaan: Pagi (`08:00`, `09:00`, `10:00`), Siang (`12:00`, `13:00`, `14:00`), Sore (`15:00`, `16:00`, `17:00`), Malam (`19:00`, `20:00`).
+> - Perubahan kapasitas **tidak** mengubah kapasitas kelas yang sudah ada. Kapasitas kelas lama hanya ikut diperbarui jika tipe kelasnya diganti.
 > - Sebaiknya atur Settings sebelum membuat offering atau kelas.
 
-> 📘 **Detail teknis:** [SettingController](../teknis/04-controller-backend.md#settingcontroller) · [Tabel class_type_settings](../teknis/02-database-dan-model.md#class_type_settings--model-classtypesetting)
+> 📘 **Detail teknis:** [SettingController](../teknis/04-controller-backend.md#settingcontroller) · [Tabel class_type_settings](../teknis/02-database-dan-model.md#class_type_settings--model-classtypesetting) · [Tabel offering_time_settings](../teknis/02-database-dan-model.md#offering_time_settings--model-offeringtimesetting)
 
 ## 3. Membuat class offering
 
@@ -39,7 +53,7 @@ Class offering dipakai untuk mencari guru pengajar sebuah kelas.
 2. Isi formulir:
    - **Course** dan **Class Type** (Trial/Regular/Private).
    - **Level**, **Period**, dan **Order**.
-   - **Preferensi jadwal**: pilih hari dan waktu (Pagi/Siang/Sore/Malam). Klik tombol tambah untuk memberi lebih dari satu pilihan; klik ikon hapus untuk membuang pilihan.
+   - **Preferensi jadwal**: pilih hari, periode waktu (Pagi/Siang/Sore/Malam), dan jam dalam format 24 jam (opsinya mengikuti pengaturan di **Settings**). Klik tombol tambah untuk memberi lebih dari satu pilihan; klik ikon hapus untuk membuang pilihan.
    - **Jadwal rencana** (opsional).
    - **Add Deadline** (opsional): centang lalu isi batas waktu melamar.
    - **Note** (opsional).
@@ -47,7 +61,7 @@ Class offering dipakai untuk mencari guru pengajar sebuah kelas.
 3. Klik **Create Offering**.
 
 > **Syarat pengisian:**
-> - Minimal **satu** preferensi jadwal dengan hari dan waktu terisi.
+> - Minimal **satu** preferensi jadwal dengan hari, waktu, dan jam (jika periode memiliki opsi jam di Settings) terisi.
 > - Jika **Add Deadline** dicentang, tanggal deadline **wajib diisi**, harus **setelah waktu sekarang**, dan harus **sebelum** jadwal rencana.
 
 > 📘 **Detail teknis:** [ClassOfferingController@store](../teknis/04-controller-backend.md#storerequest-request-1) · [Tabel class_offerings](../teknis/02-database-dan-model.md#class_offerings--model-classoffering)
@@ -118,7 +132,7 @@ Langkah ini **wajib** dilakukan admin sebelum guru bisa mengisi lesson plan.
 1. Di tab **Lesson Plan**, klik **Set Time** pada kelas yang dimaksud. (Jika jadwal sudah pernah dibuat, tombolnya bertuliskan **Edit Time**.)
 2. Periksa isian yang terisi otomatis:
    - **Tanggal mulai** — otomatis diisi hari terdekat sesuai pilihan guru.
-   - **Jam mulai** — default 09:00.
+   - **Jam mulai** — otomatis mengikuti jam pilihan guru (jika ada), atau default 09:00.
    - **Meeting Count** — jumlah pertemuan, default 10 (maksimal 20).
 3. Ubah jika perlu, lalu simpan.
 

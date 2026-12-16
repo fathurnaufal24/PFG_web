@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
 import {
@@ -18,6 +18,7 @@ interface Preference {
     index: number;
     day: string;
     time: string;
+    hour?: string | null;
     label: string;
 }
 
@@ -66,6 +67,7 @@ interface Offering {
 interface Props {
     offerings: Offering[];
     courses: Course[];
+    timeOptions: Record<string, string[]>;
     isAdmin: boolean;
     canCreate: boolean;
     canEdit: boolean;
@@ -76,6 +78,7 @@ interface Props {
 const ClassOfferingIndex = ({
     offerings,
     courses,
+    timeOptions,
     isAdmin,
     canCreate,
     canEdit,
@@ -97,6 +100,7 @@ const ClassOfferingIndex = ({
     // Admin Action Modals State
     const pageProps = usePage<PageProps>().props;
     const flash = pageProps.flash;
+    const errors = (pageProps.errors || {}) as Record<string, string>;
     const [flashVisible, setFlashVisible] = useState(true);
 
     const [approveModalData, setApproveModalData] = useState<{
@@ -117,8 +121,8 @@ const ClassOfferingIndex = ({
     const [isProcessingAction, setIsProcessingAction] = useState(false);
 
     // Form state untuk preferences
-    const [preferences, setPreferences] = useState<{ day: string; time: string }[]>([
-        { day: '', time: '' }
+    const [preferences, setPreferences] = useState<{ day: string; time: string; hour: string }[]>([
+        { day: '', time: '', hour: '' }
     ]);
 
     const [formData, setFormData] = useState({
@@ -169,14 +173,22 @@ const ClassOfferingIndex = ({
         });
     };
 
-    const handlePreferenceChange = (index: number, field: 'day' | 'time', value: string) => {
+    const handlePreferenceChange = (index: number, field: 'day' | 'time' | 'hour', value: string) => {
         const newPreferences = [...preferences];
-        newPreferences[index][field] = value;
+        if (field === 'time') {
+            newPreferences[index].time = value;
+            const allowed = timeOptions[value] || [];
+            if (!allowed.includes(newPreferences[index].hour)) {
+                newPreferences[index].hour = '';
+            }
+        } else {
+            newPreferences[index][field] = value;
+        }
         setPreferences(newPreferences);
     };
 
     const addPreference = () => {
-        setPreferences([...preferences, { day: '', time: '' }]);
+        setPreferences([...preferences, { day: '', time: '', hour: '' }]);
     };
 
     const removePreference = (index: number) => {
@@ -205,7 +217,7 @@ const ClassOfferingIndex = ({
             is_archived: false,
             has_deadline: false,
         });
-        setPreferences([{ day: '', time: '' }]);
+        setPreferences([{ day: '', time: '', hour: '' }]);
         setIsModalOpen(true);
     };
 
@@ -228,9 +240,9 @@ const ClassOfferingIndex = ({
 
         // Set preferences dari data yang ada
         if (offering.preferences && offering.preferences.length > 0) {
-            setPreferences(offering.preferences.map(p => ({ day: p.day, time: p.time })));
+            setPreferences(offering.preferences.map(p => ({ day: p.day, time: p.time, hour: p.hour || '' })));
         } else {
-            setPreferences([{ day: '', time: '' }]);
+            setPreferences([{ day: '', time: '', hour: '' }]);
         }
         setIsModalOpen(true);
     };
@@ -255,13 +267,26 @@ const ClassOfferingIndex = ({
             return;
         }
 
+        const missingHour = validPreferences.some(
+            p => (timeOptions[p.time]?.length ?? 0) > 0 && !p.hour
+        );
+        if (missingHour) {
+            alert('Please select an hour for each schedule preference.');
+            setIsSubmitting(false);
+            return;
+        }
+
         const submitData = {
             ...formData,
             course_id: parseInt(formData.course_id),
             level: parseInt(formData.level),
             order: parseInt(formData.order),
             is_archived: formData.is_archived,
-            preferences: validPreferences,
+            preferences: validPreferences.map(p => ({
+                day: p.day,
+                time: p.time,
+                hour: p.hour || null,
+            })),
             has_deadline: formData.has_deadline,
             note: formData.note || null, // <-- TAMBAHKAN INI, kirim null jika kosong
         };
@@ -396,6 +421,11 @@ const ClassOfferingIndex = ({
             'Night': 'Malam'
         };
         return map[time] || time;
+    };
+
+    const formatPreference = (pref: { day: string; time: string; hour?: string | null }) => {
+        const base = `${getDayLabel(pref.day)} - ${getTimeLabel(pref.time)}`;
+        return pref.hour ? `${base} (${pref.hour})` : base;
     };
 
     return (
@@ -574,7 +604,7 @@ const ClassOfferingIndex = ({
                                                 <div className="flex flex-wrap gap-1 mt-1">
                                                     {offering.preferences.map((pref, idx) => (
                                                         <span key={idx} className="bg-gray-100 px-2 py-0.5 rounded text-xs text-gray-600">
-                                                            {getDayLabel(pref.day)} - {getTimeLabel(pref.time)}
+                                                            {formatPreference(pref)}
                                                         </span>
                                                     ))}
                                                 </div>
@@ -608,7 +638,7 @@ const ClassOfferingIndex = ({
                                                     {offering.accepted_teacher.selected_preference !== null &&
                                                         offering.preferences[offering.accepted_teacher.selected_preference] && (
                                                             <p className="text-xs text-green-500">
-                                                                Preference: {getDayLabel(offering.preferences[offering.accepted_teacher.selected_preference].day)} - {getTimeLabel(offering.preferences[offering.accepted_teacher.selected_preference].time)}
+                                                                Preference: {formatPreference(offering.preferences[offering.accepted_teacher.selected_preference])}
                                                             </p>
                                                         )}
                                                 </div>
@@ -631,7 +661,7 @@ const ClassOfferingIndex = ({
                                                         {offering.selected_preference !== null &&
                                                             offering.preferences[offering.selected_preference] && (
                                                                 <span className="block text-xs mt-1 text-gray-500">
-                                                                    Preference: {getDayLabel(offering.preferences[offering.selected_preference].day)} - {getTimeLabel(offering.preferences[offering.selected_preference].time)}
+                                                                    Preference: {formatPreference(offering.preferences[offering.selected_preference])}
                                                                 </span>
                                                             )}
                                                     </div>
@@ -674,7 +704,7 @@ const ClassOfferingIndex = ({
                                                                         <p className="text-xs text-gray-400">Applied: {teacher.applied_at}</p>
                                                                         {pref && (
                                                                             <p className="text-xs text-emerald-600">
-                                                                                Preferred: {getDayLabel(pref.day)} - {getTimeLabel(pref.time)}
+                                                                                Preferred: {formatPreference(pref)}
                                                                             </p>
                                                                         )}
                                                                     </div>
@@ -731,6 +761,13 @@ const ClassOfferingIndex = ({
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6">
+                            {Object.keys(errors).length > 0 && (
+                                <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-1">
+                                    {Object.values(errors).map((msg, idx) => (
+                                        <p key={idx}>{msg}</p>
+                                    ))}
+                                </div>
+                            )}
                             <div className="space-y-4">
                                 {/* Course */}
                                 <div>
@@ -825,46 +862,78 @@ const ClassOfferingIndex = ({
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
                                         Schedule Preferences <span className="text-red-500">*</span>
                                     </label>
-                                    <p className="text-xs text-gray-400 mb-3">Add one or more schedule preferences</p>
+                                    <p className="text-xs text-gray-400 mb-3">
+                                        Add one or more schedule preferences. Configure hour options in{' '}
+                                        <Link href="/settings" className="text-emerald-600 hover:underline font-medium">
+                                            Settings
+                                        </Link>.
+                                    </p>
 
-                                    {preferences.map((pref, index) => (
-                                        <div key={index} className="flex gap-2 mb-2 items-end">
-                                            <div className="flex-1">
-                                                <select
-                                                    value={pref.day}
-                                                    onChange={(e) => handlePreferenceChange(index, 'day', e.target.value)}
-                                                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                                    required
+                                    {preferences.map((pref, index) => {
+                                        const availableHours = pref.time ? (timeOptions[pref.time] || []) : [];
+                                        const hourOptions = pref.hour && !availableHours.includes(pref.hour)
+                                            ? [...availableHours, pref.hour].sort()
+                                            : availableHours;
+
+                                        return (
+                                            <div key={index} className="flex gap-2 mb-2 items-end">
+                                                <div className="flex-1">
+                                                    <select
+                                                        value={pref.day}
+                                                        onChange={(e) => handlePreferenceChange(index, 'day', e.target.value)}
+                                                        className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                                        required
+                                                    >
+                                                        <option value="">Select Day</option>
+                                                        {days.map((day) => (
+                                                            <option key={day} value={day}>{getDayLabel(day)}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="flex-1">
+                                                    <select
+                                                        value={pref.time}
+                                                        onChange={(e) => handlePreferenceChange(index, 'time', e.target.value)}
+                                                        className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                                        required
+                                                    >
+                                                        <option value="">Select Time</option>
+                                                        {times.map((time) => (
+                                                            <option key={time} value={time}>{getTimeLabel(time)}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="flex-1">
+                                                    <select
+                                                        value={pref.hour}
+                                                        onChange={(e) => handlePreferenceChange(index, 'hour', e.target.value)}
+                                                        disabled={!pref.time || hourOptions.length === 0}
+                                                        required={!!pref.time && hourOptions.length > 0}
+                                                        className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+                                                    >
+                                                        <option value="">
+                                                            {!pref.time
+                                                                ? 'Select Hour'
+                                                                : hourOptions.length === 0
+                                                                    ? 'No hours set'
+                                                                    : 'Select Hour'}
+                                                        </option>
+                                                        {hourOptions.map((h) => (
+                                                            <option key={h} value={h}>{h}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removePreference(index)}
+                                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition flex-shrink-0"
+                                                    title="Remove preference"
                                                 >
-                                                    <option value="">Select Day</option>
-                                                    {days.map((day) => (
-                                                        <option key={day} value={day}>{getDayLabel(day)}</option>
-                                                    ))}
-                                                </select>
+                                                    <Trash size={18} />
+                                                </button>
                                             </div>
-                                            <div className="flex-1">
-                                                <select
-                                                    value={pref.time}
-                                                    onChange={(e) => handlePreferenceChange(index, 'time', e.target.value)}
-                                                    className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                                    required
-                                                >
-                                                    <option value="">Select Time</option>
-                                                    {times.map((time) => (
-                                                        <option key={time} value={time}>{getTimeLabel(time)}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => removePreference(index)}
-                                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition flex-shrink-0"
-                                                title="Remove preference"
-                                            >
-                                                <Trash size={18} />
-                                            </button>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
 
                                     <button
                                         type="button"
@@ -1100,6 +1169,9 @@ const ClassOfferingIndex = ({
                                                                 <Clock size={13} className="text-emerald-600" />
                                                                 <span>{getTimeLabel(pref.time)}</span>
                                                                 <span className="text-gray-400">({pref.time})</span>
+                                                                {pref.hour && (
+                                                                    <span className="font-semibold text-emerald-700">• {pref.hour}</span>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1199,7 +1271,7 @@ const ClassOfferingIndex = ({
                                         <div className="flex justify-between items-center pt-2 border-t border-gray-200">
                                             <span className="text-gray-500 text-xs font-medium">Jadwal Dipilih:</span>
                                             <span className="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-md text-xs">
-                                                {getDayLabel(approveModalData.offering.preferences[approveModalData.teacher.selected_preference].day)} - {getTimeLabel(approveModalData.offering.preferences[approveModalData.teacher.selected_preference].time)}
+                                                {formatPreference(approveModalData.offering.preferences[approveModalData.teacher.selected_preference])}
                                             </span>
                                         </div>
                                     )}

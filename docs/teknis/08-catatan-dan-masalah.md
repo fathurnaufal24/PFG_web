@@ -14,7 +14,6 @@ Daftar hal yang ditemukan saat membuat dokumentasi (per 2026-11-10). Belum ada y
 | A4 | Migration `class_management`, `class_offerings` | Kolom `period` bertipe **integer**, tapi validasi controller menerima string (`'string|max:50'`) dan test/factory memakai `'2026-Q1'` | Di SQLite masih jalan, tapi di MySQL nilai seperti `2026-Q3` akan gagal/terpotong |
 | A5 | `ClassManagementController@update` | Mengubah `period`/`order`/course tidak mengubah `id` kelas | ID kelas bisa tidak sesuai lagi dengan isinya |
 | A6 | `ClassManagementController@storeLessonPlan` | Backend tidak mengecek apakah kelas sudah punya jadwal (hanya dicek di frontend) | Lesson plan bisa dibuat lewat request langsung sebelum Set Time |
-| A7 | `ClassManagementSeeder` | Kombinasi acak period (1–4) × order (1–10) per course bisa menghasilkan ID yang sama | Seeder bisa gagal di tengah jalan |
 | A8 | Model `Student` | `$fillable` berisi `first_name`, `last_name`, `pob`, `dob`, `domicile`, `card_number`, padahal tabel `students` hanya punya `name` | Error jika kolom tersebut diisi |
 | A9 | Migration `available_courses` | `up()` membuat tabel `course_student`, tapi `down()` tidak menghapusnya | `migrate:rollback` meninggalkan tabel `course_student` |
 | A10 | `types/index.d.ts` → `CurriculumProps` | Mendefinisikan `name`, padahal tabel punya `first_name`/`last_name` | Tipe tidak sesuai data asli |
@@ -45,8 +44,7 @@ Status kelas `report`, `pm`, `ended` belum bisa dicapai lewat aplikasi (belum ad
 | `resources/js/Pages/Profile/Partials/*` | Komponen Breeze yang tidak dipakai lagi oleh `Edit.tsx` |
 | `resources/js/Pages/ClassManagement/SetTeacherId.tsx` | Tidak dirender controller mana pun |
 | Model `AvailableCourse`, `CourseMeeting`, `Attendance`, `MoodTracker`, `CourseInterest`, `Book`, `Revenue`, `Module`, `ParentMeeting` + tabelnya | Belum dipakai (lihat [02-database](02-database-dan-model.md#tabel-yang-belum-dipakai)) |
-| `database/seeders/TeacherSeeder.php` | Kosong |
-| Kolom `class_management.planned` | Diisi seeder, tidak dibaca kode |
+| Kolom `class_management.planned` | Tidak dibaca maupun diisi kode/seeder |
 | Field `start_this_week` di Set Time | Divalidasi tapi tidak dipakai |
 | Endpoint `/classmanagement/{id}/can-start-lesson` | Ada, tapi tidak dipanggil frontend |
 | `User::ROLES` berisi `curriculum` | Role ini tidak dipakai; admin memakai role `admin` |

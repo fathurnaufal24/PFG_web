@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, Users } from 'lucide-react';
+import { CheckCircle, Clock, Plus, Users, X } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { router, usePage } from '@inertiajs/react';
 
@@ -8,8 +8,14 @@ interface ClassTypeSetting {
     max_student: number;
 }
 
+interface OfferingTimeSetting {
+    period: string;
+    times: string[];
+}
+
 interface Props {
     classTypes: ClassTypeSetting[];
+    offeringTimes: OfferingTimeSetting[];
 }
 
 const typeDescriptions: Record<string, string> = {
@@ -18,13 +24,37 @@ const typeDescriptions: Record<string, string> = {
     private: 'One-on-one or private class',
 };
 
-const SettingIndex = ({ classTypes }: Props) => {
+const periodMeta: Record<string, { label: string; subtitle: string; defaultHour: string }> = {
+    Morning: { label: 'Pagi', subtitle: 'Morning', defaultHour: '09' },
+    Afternoon: { label: 'Siang', subtitle: 'Afternoon', defaultHour: '12' },
+    Evening: { label: 'Sore', subtitle: 'Evening', defaultHour: '15' },
+    Night: { label: 'Malam', subtitle: 'Night', defaultHour: '19' },
+};
+
+const hourChoices = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const minuteChoices = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+
+const SettingIndex = ({ classTypes, offeringTimes }: Props) => {
     const pageProps = usePage().props as any;
     const flash = pageProps.flash;
+    const errors = (pageProps.errors || {}) as Record<string, string>;
     const [values, setValues] = useState<Record<string, string>>(
         Object.fromEntries(classTypes.map((c) => [c.type, String(c.max_student)]))
     );
     const [isSaving, setIsSaving] = useState(false);
+
+    const [timesByPeriod, setTimesByPeriod] = useState<Record<string, string[]>>(
+        Object.fromEntries(offeringTimes.map((item) => [item.period, item.times]))
+    );
+    const [draftTime, setDraftTime] = useState<Record<string, { hour: string; minute: string }>>(
+        Object.fromEntries(
+            offeringTimes.map((item) => [
+                item.period,
+                { hour: periodMeta[item.period]?.defaultHour || '09', minute: '00' },
+            ])
+        )
+    );
+    const [isSavingTimes, setIsSavingTimes] = useState(false);
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
@@ -41,14 +71,55 @@ const SettingIndex = ({ classTypes }: Props) => {
         );
     };
 
+    const handleAddTime = (period: string) => {
+        const draft = draftTime[period] || { hour: '09', minute: '00' };
+        const formatted = `${draft.hour}:${draft.minute}`;
+        const existing = timesByPeriod[period] || [];
+        if (existing.includes(formatted)) {
+            return;
+        }
+        setTimesByPeriod({
+            ...timesByPeriod,
+            [period]: [...existing, formatted].sort(),
+        });
+    };
+
+    const handleRemoveTime = (period: string, timeToRemove: string) => {
+        setTimesByPeriod({
+            ...timesByPeriod,
+            [period]: (timesByPeriod[period] || []).filter((t) => t !== timeToRemove),
+        });
+    };
+
+    const handleSaveTimes = (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSavingTimes(true);
+        router.put(
+            '/settings/offering-times',
+            {
+                periods: offeringTimes.map((item) => ({
+                    period: item.period,
+                    times: timesByPeriod[item.period] ?? [],
+                })),
+            },
+            { preserveScroll: true, onFinish: () => setIsSavingTimes(false) }
+        );
+    };
+
+    const periodErrorMessages = Object.entries(errors)
+        .filter(([key]) => key.startsWith('periods'))
+        .map(([, message]) => message);
+
     return (
         <AuthenticatedLayout>
-            <div className="max-w-2xl">
-                <h1 className="text-2xl font-bold text-slate-800 mb-1">Settings</h1>
-                <p className="text-sm text-slate-500 mb-6">Manage system-wide configuration.</p>
+            <div className="max-w-2xl space-y-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800 mb-1">Settings</h1>
+                    <p className="text-sm text-slate-500">Manage system-wide configuration.</p>
+                </div>
 
                 {flash?.success && (
-                    <div className="mb-4 flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl">
+                    <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl">
                         <CheckCircle size={18} />
                         <span className="text-sm font-semibold">{flash.success}</span>
                     </div>
@@ -90,6 +161,126 @@ const SettingIndex = ({ classTypes }: Props) => {
                             className="bg-emerald-500 text-white px-5 py-2 rounded-xl font-bold hover:bg-emerald-600 transition disabled:opacity-50"
                         >
                             {isSaving ? 'Saving...' : 'Save'}
+                        </button>
+                    </div>
+                </form>
+
+                <form onSubmit={handleSaveTimes} className="bg-white border rounded-2xl shadow-sm p-6">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Clock size={18} className="text-emerald-600" />
+                        <h2 className="font-bold text-slate-800">Class offering time options</h2>
+                    </div>
+                    <p className="text-xs text-slate-400 mb-5">
+                        Configure 24-hour time options available for each period (Pagi, Siang, Sore, Malam) when creating class offerings.
+                    </p>
+
+                    {periodErrorMessages.length > 0 && (
+                        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs space-y-1">
+                            {periodErrorMessages.map((msg, idx) => (
+                                <p key={idx}>{msg}</p>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="space-y-5">
+                        {offeringTimes.map((item) => {
+                            const meta = periodMeta[item.period] || {
+                                label: item.period,
+                                subtitle: item.period,
+                                defaultHour: '09',
+                            };
+                            const draft = draftTime[item.period] || { hour: meta.defaultHour, minute: '00' };
+                            const times = timesByPeriod[item.period] || [];
+
+                            return (
+                                <div key={item.period} className="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
+                                        <div>
+                                            <p className="font-semibold text-slate-700">{meta.label}</p>
+                                            <p className="text-xs text-slate-400">{meta.subtitle}</p>
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            <select
+                                                aria-label={`${meta.label} hour`}
+                                                value={draft.hour}
+                                                onChange={(e) =>
+                                                    setDraftTime({
+                                                        ...draftTime,
+                                                        [item.period]: { ...draft, hour: e.target.value },
+                                                    })
+                                                }
+                                                className="px-3 py-1.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                            >
+                                                {hourChoices.map((h) => (
+                                                    <option key={h} value={h}>
+                                                        {h}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <span className="text-slate-500 font-semibold">:</span>
+                                            <select
+                                                aria-label={`${meta.label} minute`}
+                                                value={draft.minute}
+                                                onChange={(e) =>
+                                                    setDraftTime({
+                                                        ...draftTime,
+                                                        [item.period]: { ...draft, minute: e.target.value },
+                                                    })
+                                                }
+                                                className="px-3 py-1.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                            >
+                                                {minuteChoices.map((m) => (
+                                                    <option key={m} value={m}>
+                                                        {m}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleAddTime(item.period)}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition"
+                                            >
+                                                <Plus size={15} />
+                                                Add
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {times.length === 0 ? (
+                                        <p className="text-xs text-slate-400 italic">No time options configured</p>
+                                    ) : (
+                                        <div className="flex flex-wrap gap-2">
+                                            {times.map((t) => (
+                                                <span
+                                                    key={t}
+                                                    className="bg-gray-100 border border-gray-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5"
+                                                >
+                                                    {t}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRemoveTime(item.period, t)}
+                                                        className="text-slate-400 hover:text-red-500 transition"
+                                                        title={`Remove ${t}`}
+                                                    >
+                                                        <X size={13} />
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={isSavingTimes}
+                            className="bg-emerald-500 text-white px-5 py-2 rounded-xl font-bold hover:bg-emerald-600 transition disabled:opacity-50"
+                        >
+                            {isSavingTimes ? 'Saving...' : 'Save'}
                         </button>
                     </div>
                 </form>
