@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
@@ -13,21 +12,21 @@ class CourseSeeder extends Seeder
      */
     public function run(): void
     {
-        Course::create([
-            'subject' => 'EQD',
-            'description' => 'Emotional Quotient Development'
-        ]);
-        Course::create([
-            'subject' => 'QV',
-            'description' => 'Quranic Vibrance'
-        ]);
-        Course::create([
-            'subject' => 'LP',
-            'description' => 'Language Project'
-        ]);
-        Course::create([
-            'subject' => 'CPF',
-            'description' => 'Coaching Positive Future'
-        ]);
+        $courses = [
+            ['subject' => 'EQD', 'description' => 'Emotional Quotient Development'],
+            ['subject' => 'QV', 'description' => 'Quranic Vibrance'],
+            ['subject' => 'LP', 'description' => 'Language Project'],
+            ['subject' => 'CPF', 'description' => 'Coaching Positive Future'],
+            ['subject' => 'STEM', 'description' => 'STEM Creativity'],
+            ['subject' => 'IF', 'description' => 'Islamic Finance'],
+            ['subject' => 'ILC', 'description' => 'Islamic Leadership and Collaboration'],
+        ];
+
+        foreach ($courses as $course) {
+            Course::firstOrCreate(
+                ['subject' => $course['subject']],
+                ['description' => $course['description']]
+            );
+        }
     }
 }

@@ -87,6 +87,7 @@ Keterangan kolom **Akses**:
 |--------|-----|-----------|---------|-------|
 | GET | `/settings` | `settings` | `SettingController@index` | admin |
 | PUT | `/settings/class-types` | `settings.class-types` | `@updateClassTypes` | admin |
+| PUT | `/settings/offering-times` | `settings.offering-times` | `@updateOfferingTimes` | admin |
 
 ## Halaman Lain (masih tampilan dummy)
 

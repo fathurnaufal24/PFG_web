@@ -8,6 +8,7 @@ use App\Models\ClassManagement;
 use App\Models\Course;
 use App\Models\ClassTypeSetting;
 use App\Models\Notification;
+use App\Models\OfferingTimeSetting;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,11 +85,15 @@ class ClassOfferingController extends Controller
             $preferences = [];
             if ($offering->preferences) {
                 foreach ($offering->preferences as $index => $pref) {
+                    $day = $pref['day'] ?? '';
+                    $time = $pref['time'] ?? '';
+                    $hour = $pref['hour'] ?? null;
                     $preferences[] = [
                         'index' => $index,
-                        'day' => $pref['day'] ?? '',
-                        'time' => $pref['time'] ?? '',
-                        'label' => $pref['day'] . ' ' . $pref['time'],
+                        'day' => $day,
+                        'time' => $time,
+                        'hour' => $hour,
+                        'label' => trim($day . ' ' . $time . ($hour ? ' ' . $hour : '')),
                     ];
                 }
             }
@@ -149,6 +154,7 @@ class ClassOfferingController extends Controller
         return Inertia::render('ClassOffering/Index', [
             'offerings' => $mappedOfferings,
             'courses' => $courses,
+            'timeOptions' => OfferingTimeSetting::optionsByPeriod(),
             'isAdmin' => $isAdmin,
             'canCreate' => $isAdmin,
             'canEdit' => $isAdmin,
@@ -182,7 +188,8 @@ class ClassOfferingController extends Controller
             'is_archived' => 'boolean',
             'preferences' => 'required|array|min:1',
             'preferences.*.day' => 'required|string',
-            'preferences.*.time' => 'required|string',
+            'preferences.*.time' => 'required|string|in:' . implode(',', OfferingTimeSetting::PERIODS),
+            'preferences.*.hour' => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'has_deadline' => 'boolean',
         ]);
 
@@ -203,7 +210,7 @@ class ClassOfferingController extends Controller
         $validated['curriculum_id'] = auth()->user()->curriculum->id ?? 1;
         $validated['is_archived'] = $validated['is_archived'] ?? false;
         $validated['close_offering'] = $request->has_deadline ? $validated['close_offering'] : null;
-        $validated['preferences'] = $validated['preferences'];
+        $validated['preferences'] = $this->validatePreferenceHours($validated['preferences']);
 
         ClassOffering::create($validated);
 
@@ -229,7 +236,8 @@ class ClassOfferingController extends Controller
             'is_archived' => 'boolean',
             'preferences' => 'required|array|min:1',
             'preferences.*.day' => 'required|string',
-            'preferences.*.time' => 'required|string',
+            'preferences.*.time' => 'required|string|in:' . implode(',', OfferingTimeSetting::PERIODS),
+            'preferences.*.hour' => ['nullable', 'string', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'has_deadline' => 'boolean',
         ]);
 
@@ -246,6 +254,7 @@ class ClassOfferingController extends Controller
         }
 
         $validated['close_offering'] = $request->has_deadline ? $validated['close_offering'] : null;
+        $validated['preferences'] = $this->validatePreferenceHours($validated['preferences'], $classOffering);
 
         if ($validated['type'] !== $classOffering->type) {
             $validated['student'] = ClassTypeSetting::maxStudentFor($validated['type']);
@@ -366,6 +375,11 @@ class ClassOfferingController extends Controller
             $preferences = $classOffering->preferences ?? [];
             $selectedPref = $preferences[$application->selected_preference] ?? null;
 
+            $preferredTime = $selectedPref['time'] ?? null;
+            if ($preferredTime && !empty($selectedPref['hour'])) {
+                $preferredTime .= ' (' . $selectedPref['hour'] . ')';
+            }
+
             $classManagement = ClassManagement::create([
                 'course_id' => $classOffering->course_id,
                 'teacher_id' => $application->teacher_id,
@@ -379,7 +393,7 @@ class ClassOfferingController extends Controller
                 'session' => 0,
                 'status' => 'inactive',
                 'preferred_day' => $selectedPref['day'] ?? null, // Tambahkan field di migration
-                'preferred_time' => $selectedPref['time'] ?? null, // Tambahkan field di migration
+                'preferred_time' => $preferredTime, // Tambahkan field di migration
             ]);
 
             // Archive offering
@@ -420,5 +434,47 @@ class ClassOfferingController extends Controller
 
         return redirect()->route('classoffering')
             ->with('success', 'Teacher rejected successfully.');
+    }
+
+    private function validatePreferenceHours(array $preferences, ?ClassOffering $existingOffering = null): array
+    {
+        $timeOptions = OfferingTimeSetting::optionsByPeriod();
+
+        $existingSavedHours = [];
+        foreach ($existingOffering?->preferences ?? [] as $existingPref) {
+            if (!empty($existingPref['time']) && !empty($existingPref['hour'])) {
+                $existingSavedHours[$existingPref['time']][] = $existingPref['hour'];
+            }
+        }
+
+        $normalized = [];
+        foreach ($preferences as $idx => $pref) {
+            $period = $pref['time'];
+            $hour = isset($pref['hour']) && $pref['hour'] !== '' ? $pref['hour'] : null;
+            $allowedHours = $timeOptions[$period] ?? [];
+
+            if (count($allowedHours) > 0) {
+                if ($hour === null) {
+                    throw ValidationException::withMessages([
+                        "preferences.{$idx}.hour" => "Please select an hour for {$period}.",
+                    ]);
+                }
+
+                $isLegacySaved = in_array($hour, $existingSavedHours[$period] ?? [], true);
+                if (!in_array($hour, $allowedHours, true) && !$isLegacySaved) {
+                    throw ValidationException::withMessages([
+                        "preferences.{$idx}.hour" => "Selected hour {$hour} is not configured for {$period}.",
+                    ]);
+                }
+            }
+
+            $normalized[] = [
+                'day' => $pref['day'],
+                'time' => $period,
+                'hour' => $hour,
+            ];
+        }
+
+        return $normalized;
     }
 }
