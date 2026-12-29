@@ -89,7 +89,7 @@ Bagian atas halaman menampilkan nama guru, jadwal, level, dan link kelas. Di baw
 | **Start Report** | Unggah laporan untuk setiap siswa. |
 | **Start Parent Meeting** | Status pertemuan orang tua per siswa (Lanjut, Belum PM) dan tombol **Class Ends**. |
 
-> **Catatan penting:** Saat ini hanya **daftar sesi** dan **lesson plan** yang berasal dari data asli. Daftar siswa, absensi, laporan, riwayat sesi, dan parent meeting masih berupa **data contoh**. Perubahan pada bagian tersebut **tidak tersimpan** dan hilang saat halaman dimuat ulang. Lihat [Fitur yang Masih Dalam Pengembangan](09-fitur-dalam-pengembangan.md).
+> **Catatan penting:** Daftar peserta berasal dari pendaftaran trial dan pembayaran yang disetujui. Daftar sesi, tautan kelas dan lesson plan juga berasal dari database. Absensi, laporan, riwayat sesi dan parent meeting masih dalam pengembangan. Perubahan pada bagian tersebut **tidak tersimpan** dan hilang saat halaman dimuat ulang. Lihat [Fitur yang Masih Dalam Pengembangan](09-fitur-dalam-pengembangan.md).
 
 > 📘 **Detail teknis:** [Isi data halaman detail](../teknis/04-controller-backend.md#classroompayloadclassmanagement-class-private) · [Halaman Show.tsx](../teknis/05-frontend.md#classmanagementshowtsx--detail-kelas-classmanagementid)
 

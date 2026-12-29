@@ -84,7 +84,7 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 ### 6. Admin Set Time (membuat jadwal)
 
 - Di tab Lesson Plan, admin klik **Set Time** pada kelas `inactive`.
-- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default 09:00; 10 pertemuan.
+- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default 09:00. Trial mengikuti Settings, lainnya 10 pertemuan.
 - Admin bisa mengubah tanggal mulai, jam, dan jumlah pertemuan (1–20).
 - Sistem membuat jadwal **mingguan** di `class_schedules` (jadwal lama dihapus jika Set Time diulang).
 - **Kode:** `openSetTimeModal` / `handleSetTimeSubmit` → `ClassManagementController@setTime`.
@@ -102,14 +102,22 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 
 - URL `/classmanagement/{id}`. Teacher hanya bisa membuka jika status bukan `inactive`.
 - Berisi 4 tahap accordion: Lesson Plan, Active Class (absensi + riwayat sesi), Report (laporan per siswa), Parent Meeting.
-- Daftar sesi diambil dari jadwal asli. **Data siswa, absensi, riwayat sesi, laporan, dan parent meeting masih dummy** dan perubahan hanya tersimpan di layar.
+- Daftar sesi, tautan dan peserta berasal dari database. Absensi, riwayat sesi, laporan dan parent meeting masih berupa contoh.
 - **Kode:** `ClassManagementController@show` + `classroomPayload()`, `ClassManagement/Show.tsx`.
 
 ---
 
+## Pembelian kelas
+
+1. Siswa memilih kelas aktif dengan guru dan jadwal pertama yang belum dimulai. Sistem membaca jam jadwal sebagai WIB. Satu baris `class_students` mewakili satu siswa per kelas.
+2. Trial langsung menjadi `enrolled`. Pasangan siswa dan mata pelajaran trial harus unik. `trial_until` menyimpan tanggal pertemuan terakhir dari sejumlah sesi pertama sesuai pengaturan saat mendaftar. Akses berakhir setelah hari tersebut tanpa proses terjadwal.
+3. Private dan Regular memerlukan pilihan level sesuai kelas dan bukti transfer JPG, PNG atau PDF maksimal 2 MB. Server membandingkan nominal dengan harga per tipe. Status `pending` menahan kursi bersama peserta `enrolled`.
+4. Admin memeriksa file melalui endpoint privat. Persetujuan mengubah status menjadi `enrolled`. Penolakan mengubah status menjadi `rejected`, menyimpan alasan dan membebaskan kursi.
+5. Selama pendaftaran terbuka dan kuota ada, unggahan ulang memakai nominal semula dan menggantikan bukti lama. Nomor unggahan mencegah keputusan terhadap bukti yang sudah diganti.
+
 ## Notifikasi
 
-- Dibuat otomatis saat admin approve/reject lamaran.
+- Dibuat otomatis saat admin approve/reject lamaran atau pembayaran.
 - Badge jumlah belum dibaca muncul di menu **Notifications** di Sidebar (teacher & student; admin tidak).
 - Jumlahnya dikirim ke semua halaman lewat prop global `unreadCount` (`HandleInertiaRequests`).
 - Di halaman `/notifications`: klik notifikasi → ditandai dibaca + pindah ke link tujuan; ada tombol tandai semua dibaca.
@@ -118,7 +126,7 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 ## Settings (maks. siswa per tipe kelas)
 
 - Hanya admin, menu **Settings** di Sidebar.
-- Mengatur kapasitas siswa untuk tipe trial (default 5), regular (8), private (1).
+- Mengatur kapasitas siswa untuk tipe trial (default 5), regular (10), private (2).
 - Nilai dipakai saat membuat kelas/offering baru, atau saat tipe kelas diubah. Kelas lama tidak ikut berubah.
 - **Kode:** `ClassTypeSetting`, `SettingController`, `Setting/Index.tsx`.
 
@@ -130,7 +138,7 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 | Teacher | Sambutan + skor performa (dari kolom `teachers.performance`) + tabel pending attendance (contoh) |
 | Student | Kelas yang diikuti & menunggu persetujuan (dari `class_students`) + jadwal terdekat |
 
-Catatan: belum ada fitur untuk memasukkan siswa ke kelas, jadi dashboard student biasanya kosong.
+Trial yang selesai tetap bisa dilihat di Kelas Saya. Dashboard menyediakan tautan untuk memilih Private atau Regular.
 
 ## Profil
 

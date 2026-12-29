@@ -2,15 +2,13 @@
 
 [← Kembali ke README](../../README.md)
 
-Daftar hal yang ditemukan saat membuat dokumentasi (per 2026-11-10). Belum ada yang diperbaiki; daftar ini untuk membantu menentukan pekerjaan berikutnya. Hapus item dari daftar setelah diperbaiki, dan catat perbaikannya di [CHANGELOG](../CHANGELOG.md).
+Daftar hal yang ditemukan saat membuat dokumentasi (per 2026-11-10). Daftar ini untuk membantu menentukan pekerjaan berikutnya. Hapus item dari daftar setelah diperbaiki, dan catat perbaikannya di [CHANGELOG](../CHANGELOG.md).
 
 ## A. Potensi Bug
 
 | # | Lokasi | Masalah | Dampak |
 |---|--------|---------|--------|
-| A1 | `routes/web.php` baris 53–80 | 7 route menunjuk method yang **tidak ada** di `ClassManagementController`: `approve`, `reject`, `enrollStudent`, `addStudent`, `approveStudent`, `rejectStudent`, `removeStudent` | Error 500 jika URL tersebut dipanggil. Akibatnya juga belum ada cara memasukkan siswa ke kelas. |
 | A2 | `ProfileController@update` | Untuk admin, kode mengupdate kolom `name` di tabel `curricula`, padahal tabel itu hanya punya `first_name` & `last_name` | Admin kemungkinan error saat menyimpan profil |
-| A3 | `resources/js/Components/Sidebar.tsx` baris 1 | `import logoPFG from './logo-sidebar.png'` — file ini tidak ada di folder `Components/` (gambar aslinya di `public/images/`). Variabel `logoPFG` juga tidak dipakai. | Bisa menyebabkan error saat `npm run build`/`npm run dev`. Jika iya, hapus baris ini. |
 | A4 | Migration `class_management`, `class_offerings` | Kolom `period` bertipe **integer**, tapi validasi controller menerima string (`'string|max:50'`) dan test/factory memakai `'2026-Q1'` | Di SQLite masih jalan, tapi di MySQL nilai seperti `2026-Q3` akan gagal/terpotong |
 | A5 | `ClassManagementController@update` | Mengubah `period`/`order`/course tidak mengubah `id` kelas | ID kelas bisa tidak sesuai lagi dengan isinya |
 | A6 | `ClassManagementController@storeLessonPlan` | Backend tidak mengecek apakah kelas sudah punya jadwal (hanya dicek di frontend) | Lesson plan bisa dibuat lewat request langsung sebelum Set Time |
@@ -23,8 +21,8 @@ Daftar hal yang ditemukan saat membuat dokumentasi (per 2026-11-10). Belum ada y
 
 | Bagian | File | Yang dummy |
 |--------|------|-----------|
-| Detail kelas | `ClassManagementController::classroomPayload()` | Daftar siswa, absensi, riwayat sesi, laporan, parent meeting, link kelas |
-| Detail kelas | `ClassManagement/Show.tsx` | Tambah siswa, ubah absensi, upload laporan, buat PM hanya mengubah state lokal |
+| Detail kelas | `ClassManagementController::classroomPayload()` | Absensi, riwayat sesi, laporan, parent meeting |
+| Detail kelas | `ClassManagement/Show.tsx` | Ubah absensi, upload laporan, buat PM hanya mengubah state lokal |
 | Dashboard teacher | `Dashboard.tsx` | Tabel Pending Attendance, rating bintang |
 | Revenue | `Revenue/Index.tsx` | Seluruh halaman |
 | My Schedule | `Schedule/Index.tsx` | Seluruh halaman (kalender statis Agustus 2026) |

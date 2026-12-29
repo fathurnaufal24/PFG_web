@@ -85,15 +85,16 @@ Menu yang tampil tergantung peran:
 | Class Management | Class Management | Kelas Saya |
 | Revenue | Revenue | Jadwal Saya |
 | My Schedule | My Schedule | Modul Belajar |
-| Module | Module | Class Offering |
+| Module | Module | Pembelian Kelas |
 | Class Offering | Class Offering | Notifications |
 | Notifications | Notifications | |
 | Parent Meeting | Parent Meeting | |
+| Verifikasi Pembayaran | | |
 | **Settings** | | |
 
 ### Notifikasi
 
-Angka merah di menu **Notifications** menunjukkan jumlah notifikasi yang belum dibaca. Notifikasi saat ini dikirim otomatis ketika lamaran guru diterima atau ditolak.
+Angka merah di menu **Notifications** menunjukkan jumlah notifikasi yang belum dibaca. Notifikasi saat ini dikirim otomatis ketika admin menerima atau menolak lamaran guru maupun bukti pembayaran siswa.
 
 Di halaman Notifications:
 - Klik sebuah notifikasi untuk menandainya sudah dibaca dan membuka halaman terkait.

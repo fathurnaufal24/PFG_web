@@ -33,6 +33,13 @@ class Student extends Model
         return $this->hasMany(ClassStudent::class, 'student_id');
     }
 
+    public function registrations()
+    {
+        return $this->classStudents()
+            ->with(['classManagement.course', 'classManagement.teacher', 'classManagement.schedules'])
+            ->latest('updated_at')->get();
+    }
+
     public function classes() {
         return $this->belongsToMany(ClassManagement::class, 'class_students', 'student_id', 'class_management_id')
             ->withPivot('id', 'status', 'notes', 'created_at')

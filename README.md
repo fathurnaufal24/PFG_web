@@ -29,7 +29,7 @@ Mulai dari [daftar isi Guidebook](docs/guidebook/README.md).
 | 2 | [Memulai & Mengenal Tampilan](docs/guidebook/02-memulai.md) | Daftar akun, masuk, lupa kata sandi, keluar, menu samping, notifikasi |
 | 3 | [Panduan Admin](docs/guidebook/03-panduan-admin.md) | Settings, class offering, approve/reject guru, tambah kelas, Set Time |
 | 4 | [Panduan Guru](docs/guidebook/04-panduan-guru.md) | Melamar offering, status lamaran, lesson plan, detail kelas |
-| 5 | [Panduan Siswa](docs/guidebook/05-panduan-siswa.md) | Dashboard dan menu siswa |
+| 5 | [Panduan Siswa](docs/guidebook/05-panduan-siswa.md) | Trial gratis, pembelian kelas dan akses siswa |
 | 6 | [Mengelola Profil](docs/guidebook/06-profil.md) | Data pribadi, kata sandi, hapus akun |
 | 7 | [Ringkasan Alur](docs/guidebook/07-ringkasan-alur.md) | Urutan langkah lintas peran beserta syaratnya |
 | 8 | [Pesan & Solusi](docs/guidebook/08-pesan-dan-solusi.md) | Arti pesan yang sering muncul dan cara mengatasinya |
@@ -101,14 +101,18 @@ Lalu buka `http://localhost:8000`.
 | Dashboard (isi berbeda per role) | ✅ statistik | ✅ performa | ✅ kelas saya |
 | Class Offering – buat/edit/hapus/approve | ✅ | – | – |
 | Class Offering – apply (melamar) | – | ✅ | – |
-| Class Management – lihat | semua kelas | kelas miliknya | – |
+| Class Management – lihat | semua kelas | kelas miliknya | kelas terdaftar |
 | Class Management – buat kelas | ✅ | ✅ (otomatis jadi miliknya) | – |
 | Class Management – edit/hapus | ✅ | – | – |
 | Set Time (buat jadwal mingguan) | ✅ | – | – |
 | Lesson Plan | – | ✅ | – |
+| Trial gratis dan pembelian kelas | – | – | ✅ |
+| Verifikasi pembayaran dan tautan kelas | ✅ | – | – |
 | Notifikasi | – | ✅ | ✅ |
-| Settings (maks. siswa per tipe kelas) | ✅ | – | – |
+| Settings (kapasitas, trial, harga dan rekening) | ✅ | – | – |
 | Revenue, Schedule, Module, Parent Meeting | tampilan dummy | tampilan dummy | sebagian |
+
+Untuk pembelian kelas, jalankan `php artisan migrate` pada instalasi lama. Migrasi menyamakan tipe ID kelas lama di MySQL dengan skema saat ini tanpa mengganti nilai ID. Cadangkan data sebelum memperbarui. Admin perlu mengatur harga dan rekening di **Settings**, menyiapkan guru, jadwal mendatang dan tautan kelas. Setelah guru menyimpan lesson plan, siswa dapat memilih kelas melalui **Beli Kelas**.
 
 Alur lengkap: [docs/teknis/06-alur-fitur.md](docs/teknis/06-alur-fitur.md).
 

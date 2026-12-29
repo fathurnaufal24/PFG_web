@@ -20,6 +20,9 @@ class ClassOfferingController extends Controller
     public function index()
     {
         $user = auth()->user();
+        if ($user->role === 'student') {
+            return redirect()->route('purchases');
+        }
         $isAdmin = $user->role === 'admin';
         $teacherId = $user->teacher?->id;
 

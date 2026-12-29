@@ -7,8 +7,10 @@ use App\Models\ClassSchedule;
 use App\Models\ClassTypeSetting;
 use App\Models\Course;
 use App\Models\LessonPlan;
+use App\Models\PurchaseSetting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class ClassManagementController extends Controller
@@ -16,6 +18,18 @@ class ClassManagementController extends Controller
     public function index()
     {
         $user = auth()->user();
+
+        if ($user->role === 'student') {
+            abort_unless($user->student, 403);
+
+            return Inertia::render('Purchases/MyClasses', [
+                'classes' => $user->student->registrations()->where('status', 'enrolled')
+                    ->map(fn ($order) => $order->classManagement->classroomSummary() + [
+                        'accessible' => $order->hasAccess(),
+                        'trial_until' => $order->trial_until,
+                    ])->values(),
+            ]);
+        }
 
         // LOAD RELASI SCHEDULES
         $query = ClassManagement::with(['course', 'teacher.user', 'schedules']);
@@ -105,6 +119,7 @@ class ClassManagementController extends Controller
 
         return Inertia::render('ClassManagement/Index', [
             'classes' => $classManagements,
+            'trialSessions' => PurchaseSetting::current()->trial_sessions,
             'tabs' => $tabs,
             'canCreate' => $user->role === 'admin' || ($user->role === 'teacher' && (bool) $user->teacher),
             'canEdit' => $user->role === 'admin',
@@ -172,6 +187,22 @@ class ClassManagementController extends Controller
     {
         $user = auth()->user();
 
+        if ($user->role === 'student') {
+            $order = $user->student?->classStudents()->where('class_management_id', $classmanagement->id)->first();
+            abort_unless($order && $order->setRelation('classManagement', $classmanagement)->hasAccess(), 403);
+
+            return Inertia::render('Purchases/Classroom', [
+                'classData' => $classmanagement->classroomSummary() + [
+                    'meeting_url' => $classmanagement->meeting_url,
+                    'trial_until' => $order->trial_until,
+                    'sessions' => $order->sessions()->map(fn ($session) => [
+                        'number' => $session->meeting_number,
+                        'date' => $session->schedule_at->locale('id')->translatedFormat('l, d F Y, H:i').' WIB',
+                    ]),
+                ],
+            ]);
+        }
+
         // Cek akses: admin bisa lihat semua, teacher hanya bisa lihat miliknya sendiri
         if ($user->role !== 'admin') {
             // Pastikan teacher hanya bisa melihat data miliknya
@@ -196,8 +227,7 @@ class ClassManagementController extends Controller
     }
 
     /**
-     * Dummy classroom payload for Teacher Portal slides 7-12.
-     * Real persistence can replace these arrays later.
+     * Teacher and admin view. Attendance and reports still use local UI state.
      */
     private function classroomPayload(ClassManagement $class): array
     {
@@ -228,7 +258,7 @@ class ClassManagementController extends Controller
             'ended' => 'ended',
         ];
 
-        $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $title) ?: 'class');
+        $students = $class->enrolledStudents()->get(['students.id', 'students.name'])->map->only(['id', 'name']);
 
         $lessonPlan = null;
         if ($class->lessonPlan) {
@@ -292,14 +322,9 @@ class ClassManagementController extends Controller
         }
 
         $sessionCount = count($sessions);
-        $attendance = [
-            1 => [],
-            2 => [],
-        ];
-        for ($i = 0; $i < $sessionCount; $i++) {
-            $attendance[1][] = $i === 0 ? 'hadir' : ($i === 1 ? 'sakit' : 'belum');
-            $attendance[2][] = $i === 0 ? 'izin' : ($i === 1 ? 'tidak_hadir' : 'belum');
-        }
+        $attendance = $students->mapWithKeys(fn ($student) => [
+            $student['id'] => array_fill(0, $sessionCount, 'belum'),
+        ]);
 
         $sessionHistory = [];
         $pastSchedules = $class->schedules ? $class->schedules->sortBy('meeting_number')->values() : collect();
@@ -349,42 +374,34 @@ class ClassManagementController extends Controller
             'schedule' => $schedule,
             'level' => $class->level ?? 1,
             'type' => $class->type ?? 'regular',
-            'class_link' => 'https://meet.pfg.id/' . trim($slug, '-'),
+            'class_link' => $class->meeting_url,
             'room_name' => 'PFG-' . $class->id,
             'status' => $statusMap[$class->status] ?? 'lesson_plan',
             'status_raw' => $class->status,
             'main_alias' => $title,
             'lesson_plan' => $lessonPlan,
-            'students' => [
-                ['id' => 1, 'name' => 'Muhammad Al-Fatih'],
-                ['id' => 2, 'name' => 'Reza Alfian'],
-            ],
+            'students' => $students,
             'sessions' => $sessions,
             'attendance' => $attendance,
             'session_history' => $sessionHistory,
-            'reports' => [
-                ['student_id' => 1, 'student_name' => 'Muhammad Al-Fatih', 'file_name' => null],
-                ['student_id' => 2, 'student_name' => 'Reza Alfian', 'file_name' => null],
-            ],
-            'parent_meetings' => [
-                [
-                    'id' => 1,
-                    'student_id' => 1,
-                    'student_name' => 'Muhammad Al-Fatih',
-                    'date' => '16 Maret 2026 (14.33 WIB)',
-                    'review' => '-',
-                    'status' => 'belum',
-                ],
-                [
-                    'id' => 2,
-                    'student_id' => 2,
-                    'student_name' => 'Reza Alfian',
-                    'date' => '16 Maret 2026 (14.33 WIB)',
-                    'review' => '-',
-                    'status' => 'belum',
-                ],
-            ],
+            'reports' => $students->map(fn ($student) => [
+                'student_id' => $student['id'], 'student_name' => $student['name'], 'file_name' => null,
+            ]),
+            'parent_meetings' => $students->map(fn ($student) => [
+                'id' => $student['id'], 'student_id' => $student['id'], 'student_name' => $student['name'],
+                'date' => '-', 'review' => '-', 'status' => 'belum',
+            ]),
         ];
+    }
+
+    public function meeting(Request $request, ClassManagement $classmanagement)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+        $data = $request->validate(['meeting_url' => 'present|nullable|url:https|max:2048']);
+        $classmanagement->meeting_url = $data['meeting_url'];
+        $classmanagement->save();
+
+        return back()->with('success', 'Tautan kelas disimpan.');
     }
 
     public function update(Request $request, ClassManagement $classmanagement)
@@ -407,13 +424,20 @@ class ClassManagementController extends Controller
         ]);
 
         $validated['note'] = $validated['note'] ?? '';
-        if ($validated['type'] !== $classmanagement->type) {
-            $validated['student'] = ClassTypeSetting::maxStudentFor($validated['type']);
-        }
-        $classmanagement->update($validated);
+        return DB::transaction(function () use ($classmanagement, $validated) {
+            $classmanagement = ClassManagement::lockForUpdate()->findOrFail($classmanagement->id);
+            $classmanagement->fill($validated);
+            if ($classmanagement->isDirty(['course_id', 'type', 'level']) && $classmanagement->classStudents()->exists()) {
+                return back()->withErrors(['type' => 'Mata pelajaran, tipe dan level terkunci setelah ada pendaftaran.']);
+            }
+            if ($classmanagement->isDirty('type')) {
+                $classmanagement->student = ClassTypeSetting::maxStudentFor($validated['type']);
+            }
+            $classmanagement->save();
 
-        return redirect()->route('classmanagement')
-            ->with('success', 'Class updated successfully');
+            return redirect()->route('classmanagement')
+                ->with('success', 'Class updated successfully');
+        });
     }
 
     public function destroy(ClassManagement $classmanagement)
@@ -423,10 +447,16 @@ class ClassManagementController extends Controller
             abort(403);
         }
 
-        $classmanagement->delete();
+        return DB::transaction(function () use ($classmanagement) {
+            $classmanagement = ClassManagement::lockForUpdate()->findOrFail($classmanagement->id);
+            if ($classmanagement->classStudents()->exists()) {
+                return back()->withErrors(['error' => 'Kelas dengan riwayat pendaftaran tidak dapat dihapus.']);
+            }
+            $classmanagement->delete();
 
-        return redirect()->route('classmanagement')
-            ->with('success', 'Class deleted successfully');
+            return redirect()->route('classmanagement')
+                ->with('success', 'Class deleted successfully');
+        });
     }
 
     /**
@@ -484,7 +514,7 @@ class ClassManagementController extends Controller
     }
     /**
      * Set time schedule for a class (Admin only)
-     * Generate 10 weekly meetings
+     * Generate weekly meetings
      */
     public function setTime(Request $request, ClassManagement $classmanagement)
     {
@@ -499,41 +529,48 @@ class ClassManagementController extends Controller
             'start_this_week' => 'boolean',
         ]);
 
-        // Hapus schedules lama jika ada
-        $classmanagement->schedules()->delete();
+        return DB::transaction(function () use ($classmanagement, $validated) {
+            $classmanagement = ClassManagement::lockForUpdate()->findOrFail($classmanagement->id);
+            if ($classmanagement->classStudents()->reserved()->exists()) {
+                return back()->withErrors(['error' => 'Jadwal terkunci setelah ada pendaftaran.']);
+            }
 
-        $startDate = Carbon::parse($validated['start_date']);
-        $startTime = $validated['start_time'];
-        $meetingCount = $validated['meeting_count'] ?? 10;
+            // Hapus schedules lama jika ada
+            $classmanagement->schedules()->delete();
 
-        // Parse time
-        [$hour, $minute] = explode(':', $startTime);
+            $startDate = Carbon::parse($validated['start_date']);
+            $startTime = $validated['start_time'];
+            $meetingCount = $validated['meeting_count'] ?? ($classmanagement->type === 'trial' ? PurchaseSetting::current()->trial_sessions : 10);
 
-        // Generate schedules
-        $schedules = [];
-        for ($i = 0; $i < $meetingCount; $i++) {
-            $meetingDate = $startDate->copy()->addWeeks($i);
-            $meetingDate->setTime($hour, $minute, 0);
+            // Parse time
+            [$hour, $minute] = explode(':', $startTime);
 
-            $schedules[] = [
-                'class_management_id' => $classmanagement->id,
-                'meeting_number' => $i + 1,
-                'schedule_at' => $meetingDate,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
+            // Generate schedules
+            $schedules = [];
+            for ($i = 0; $i < $meetingCount; $i++) {
+                $meetingDate = $startDate->copy()->addWeeks($i);
+                $meetingDate->setTime($hour, $minute, 0);
 
-        ClassSchedule::insert($schedules);
+                $schedules[] = [
+                    'class_management_id' => $classmanagement->id,
+                    'meeting_number' => $i + 1,
+                    'schedule_at' => $meetingDate,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
 
-        // Update class management schedule_at (first meeting) and total session
-        $classmanagement->update([
-            'schedule_at' => $schedules[0]['schedule_at'],
-            'session' => $meetingCount,
-        ]);
+            ClassSchedule::insert($schedules);
 
-        return redirect()->route('classmanagement')
-            ->with('success', "{$meetingCount} weekly meeting schedules created successfully!");
+            // Update class management schedule_at (first meeting) and total session
+            $classmanagement->update([
+                'schedule_at' => $schedules[0]['schedule_at'],
+                'session' => $meetingCount,
+            ]);
+
+            return redirect()->route('classmanagement')
+                ->with('success', "{$meetingCount} weekly meeting schedules created successfully!");
+        });
     }
 
     /**
@@ -541,6 +578,8 @@ class ClassManagementController extends Controller
      */
     public function getSchedule(ClassManagement $classmanagement)
     {
+        $user = auth()->user();
+        abort_unless($user->role === 'admin' || ($user->role === 'teacher' && $user->teacher && $user->teacher->id === $classmanagement->teacher_id), 403);
         $schedules = $classmanagement->schedules()
             ->orderBy('meeting_number')
             ->get();
@@ -557,6 +596,8 @@ class ClassManagementController extends Controller
      */
     public function canStartLessonPlan(ClassManagement $classmanagement)
     {
+        $user = auth()->user();
+        abort_unless($user->role === 'admin' || ($user->role === 'teacher' && $user->teacher && $user->teacher->id === $classmanagement->teacher_id), 403);
         $hasSchedule = $classmanagement->schedules()->count() > 0;
         $hasLessonPlan = $classmanagement->lessonPlan()->exists();
 

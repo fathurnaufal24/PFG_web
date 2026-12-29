@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassManagement;
-use App\Models\ClassSchedule;
 use App\Models\Teacher;
 use App\Models\Student;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -36,49 +34,33 @@ class DashboardController extends Controller
             $student = $user->student;
 
             if ($student) {
-                $enrolledClasses = $student->classes()->wherePivot('status', 'enrolled')->with(['course', 'teacher.user', 'schedules'])->get();
-                $pendingClasses = $student->classes()->wherePivot('status', 'pending')->with(['course', 'teacher.user'])->get();
-
-                $classIds = $enrolledClasses->pluck('id');
-                $nextSchedule = ClassSchedule::whereIn('class_management_id', $classIds)
-                    ->where('schedule_at', '>=', now())
-                    ->orderBy('schedule_at', 'asc')
-                    ->with('classManagement.course')
-                    ->first();
+                $orders = $student->registrations();
+                $active = $orders->filter->hasAccess();
+                $pending = $orders->where('status', 'pending');
+                $continued = $orders->filter(fn ($o) => ! $o->trial_until && in_array($o->status, ['pending', 'enrolled']))
+                    ->pluck('classManagement.course_id');
+                $next = $active->flatMap(fn ($order) => $order->sessions()->map(fn ($session) => [
+                    'subject' => $order->classManagement->course->subject,
+                    'meeting_number' => $session->meeting_number,
+                    'date' => $session->schedule_at,
+                ]))->filter(fn ($s) => $s['date']->toDateTimeString() >= now('Asia/Jakarta')->toDateTimeString())
+                    ->sortBy('date')->first();
+                if ($next) {
+                    $next['date'] = $next['date']->locale('id')->translatedFormat('l, d F Y - H.i').' WIB';
+                }
 
                 $studentData = [
                     'id' => $student->id,
                     'name' => $student->name,
-                    'enrolled_classes' => $enrolledClasses->map(function ($c) {
-                        return [
-                            'id' => $c->id,
-                            'subject' => $c->course?->subject ?? 'N/A',
-                            'level' => $c->level,
-                            'type' => $c->type,
-                            'teacher_name' => $c->teacher ? trim($c->teacher->first_name . ' ' . ($c->teacher->last_name ?? '')) : 'Belum Ditentukan',
-                            'schedule_at' => $c->schedule_at ? $c->schedule_at->format('d M Y - H:i') . ' WIB' : ($c->preferred_day ? $c->preferred_day . ' ' . $c->preferred_time : '-'),
-                            'status' => $c->status,
-                            'session' => $c->session,
-                        ];
-                    }),
-                    'pending_classes' => $pendingClasses->map(function ($c) {
-                        return [
-                            'id' => $c->id,
-                            'subject' => $c->course?->subject ?? 'N/A',
-                            'level' => $c->level,
-                            'type' => $c->type,
-                            'teacher_name' => $c->teacher ? trim($c->teacher->first_name . ' ' . ($c->teacher->last_name ?? '')) : 'Belum Ditentukan',
-                            'status' => 'pending',
-                        ];
-                    }),
+                    'enrolled_classes' => $active->map(fn ($o) => $o->classManagement->classroomSummary())->values(),
+                    'pending_classes' => $pending->map(fn ($o) => $o->classManagement->classroomSummary())->values(),
+                    'expired_trials' => $orders->filter(fn ($o) => $o->trial_until && ! $o->hasAccess() && ! $continued->contains($o->trial_course_id))
+                        ->map(fn ($o) => $o->classManagement->classroomSummary())->values(),
+                    'rejected_count' => $orders->where('status', 'rejected')->count(),
                     'stats' => [
-                        'enrolled_count' => $enrolledClasses->count(),
-                        'pending_count' => $pendingClasses->count(),
-                        'next_schedule' => $nextSchedule ? [
-                            'subject' => $nextSchedule->classManagement?->course?->subject ?? 'Class',
-                            'meeting_number' => $nextSchedule->meeting_number,
-                            'date' => $nextSchedule->schedule_at ? $nextSchedule->schedule_at->locale('id')->translatedFormat('l, d F Y - H.i') . ' WIB' : '-',
-                        ] : null,
+                        'enrolled_count' => $active->count(),
+                        'pending_count' => $pending->count(),
+                        'next_schedule' => $next,
                     ],
                 ];
             }

@@ -2,31 +2,30 @@
 
 [Daftar isi Guidebook](README.md) · [Halaman utama](../../README.md)
 
-Dashboard siswa dan menu yang tersedia untuk siswa.
+**Prasyarat** — Masuk sebagai siswa. Pilih **Beli Kelas** di dashboard atau **Pembelian Kelas** di menu samping. Kelas tersedia jika sudah aktif, ada guru dan jadwal pertemuan pertama belum dimulai.
 
----
+## Trial gratis
 
-## 1. Dashboard siswa
+1. Pilih mata pelajaran, klik **Trial** dan pilih jadwal yang masih memiliki kursi.
+2. Periksa guru, tanggal dan jumlah pertemuan. Klik **Mulai Trial Gratis**. Kelas langsung terbuka tanpa pembayaran, pemilihan level atau persetujuan admin.
+3. Di **Kelas Saya**, klik **Buka Kelas** untuk melihat jadwal dan tanggal akhir trial. Gunakan **Masuk Ruang Kelas** sesuai jadwal. Hubungi admin bila tautan belum tersedia.
+4. Akses berakhir pada akhir hari pertemuan terakhir trial dalam WIB. Riwayat tetap tersedia. Klik **Lanjut ke Private atau Regular** untuk memilih kelas lanjutan.
 
-Menampilkan:
-- jumlah kelas yang Anda ikuti dan yang masih menunggu persetujuan,
-- jadwal pertemuan terdekat,
-- daftar kelas yang Anda ikuti beserta guru dan jadwalnya.
+Trial hanya sekali per mata pelajaran. Batas awalnya tiga pertemuan dan dapat disesuaikan admin. Jika jadwal lebih pendek, jumlah pertemuan mengikuti jadwal.
 
-Jika Anda belum terdaftar di kelas mana pun, muncul pesan *"Kamu belum terdaftar di kelas manapun"* dengan tombol **Daftar Kelas Sekarang** yang mengarah ke halaman Class Offering.
+## Membeli Private atau Regular
 
-## 2. Menu lain untuk siswa
+Anda bisa langsung membeli kelas tanpa mengikuti trial.
 
-| Menu | Keterangan |
-|------|-----------|
-| **Kelas Saya** | Membuka halaman daftar kelas. Saat ini selalu kosong untuk siswa. |
-| **Jadwal Saya**, **Modul Belajar** | Masih berupa tampilan contoh. |
-| **Class Offering** | Siswa dapat melihat daftar offering, tetapi **tidak dapat melamar** karena melamar khusus guru. Tombol **Apply Now** tetap tampil, tetapi jika ditekan akan muncul halaman 403. |
-| **Notifications** | Notifikasi untuk akun Anda. |
+1. Pilih mata pelajaran, tipe **Private** (maksimal 2 siswa) atau **Regular** (maksimal 10 siswa), level dan jadwal.
+2. Periksa kembali kelas, jumlah pertemuan, nominal dan rekening tujuan. Jika pembayaran belum dibuka, tunggu informasi admin.
+3. Transfer sesuai nominal dan segera pilih bukti JPG, PNG atau PDF hingga 2 MB. Klik **Kirim Bukti Transfer**. Kursi ditahan setelah bukti berhasil dikirim.
+4. Pantau **Riwayat pembelian** dan **Notifications**. Selama menunggu verifikasi, akses kelas masih tertutup.
+5. Setelah disetujui, pilih **Kelas Saya → Buka Kelas**. Jika ditolak, baca alasan dan klik **Unggah ulang bukti**. Jika sudah membayar dan pendaftaran ditutup atau kuota habis, hubungi admin sebelum melakukan transfer lain.
 
-> **Catatan:** Fitur pendaftaran siswa ke kelas **belum tersedia**. Saat ini siswa belum bisa memasukkan dirinya ke kelas, dan admin/guru juga belum bisa menambahkan siswa. Lihat [Fitur yang Masih Dalam Pengembangan](09-fitur-dalam-pengembangan.md).
+Dashboard menampilkan kelas aktif dan pertemuan terdekat. Untuk jadwal lengkap, buka detail kelas. Menu Jadwal Saya dan Modul Belajar masih berupa contoh.
 
-> 📘 **Detail teknis:** [DashboardController](../teknis/04-controller-backend.md#dashboardcontroller) · [Tabel class_students](../teknis/02-database-dan-model.md#class_students--model-classstudent)
+> 📘 **Detail teknis** — [Alur pembelian](../teknis/06-alur-fitur.md#pembelian-kelas) · [Data peserta](../teknis/02-database-dan-model.md#class_students--model-classstudent)
 
 ---
 

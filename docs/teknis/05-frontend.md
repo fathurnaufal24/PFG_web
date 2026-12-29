@@ -84,11 +84,11 @@ Folder `Components/`.
 | Kelas Saya → `classmanagement` | Class Management |
 | Jadwal Saya → `schedule` | Revenue |
 | Modul Belajar → `module` | My Schedule |
-| Class Offering | Module |
+| Pembelian Kelas → `purchases` | Module |
 | Notifications (dengan badge) | Class Offering |
 | | Notifications (badge untuk teacher) |
 | | Parent Meeting |
-| | Settings (**hanya admin**) |
+| | Verifikasi Pembayaran dan Settings (**hanya admin**) |
 
 - Bagian atas: logo + kartu profil (inisial nama, klik → `/profile`). Fungsi `getInitials(name)` mengambil 2 huruf awal kata.
 - Bagian bawah: tombol Logout (`<Link href="/logout" method="post">`).
@@ -132,7 +132,7 @@ Tampilan dipilih berdasarkan role:
 
 | Role | Isi |
 |------|-----|
-| student | Banner sambutan, kartu statistik (kelas diikuti, menunggu, jadwal terdekat), banner kelas pending, daftar kelas yang diikuti |
+| student | Banner sambutan, kartu statistik (kelas diikuti, menunggu, jadwal terdekat), Beli Kelas, status pembayaran, kelas aktif dan ajakan melanjutkan trial yang selesai |
 | admin | Sambutan + 3 kartu: Total Classes, Total Teachers, Total Students |
 | teacher | Sambutan "Welcome {first_name}" + skor `performance` (standar 75%), kartu rating bintang, tabel **Pending Attendance** dengan pagination (data contoh) |
 
@@ -169,7 +169,7 @@ Props: `classes`, `tabs`, `canCreate`, `canEdit`, `courses`, `userRole` (lihat [
 | `handleSetTimeSubmit` | `router.post('/classmanagement/{id}/set-time')` |
 | `openCreateModal`, `openEditModal`, `closeModal` | Buka/tutup modal kelas |
 | `openLessonPlanModal(classId)` | Jika belum ada jadwal → tampilkan `showNoScheduleModal`, jika sudah → buka form lesson plan |
-| `openSetTimeModal(classId)` | Hitung tanggal default dari `preferred_day` (hari terdekat berikutnya; jika hari ini & sudah lewat jam 12, minggu depan), jam default 09:00, 10 pertemuan |
+| `openSetTimeModal(classId)` | Hitung tanggal default dari `preferred_day` (hari terdekat berikutnya; jika hari ini & sudah lewat jam 12, minggu depan), jam default 09:00, jumlah pertemuan mengikuti Settings untuk trial dan 10 untuk lainnya |
 | `closeLessonPlanModal`, `closeSetTimeModal` | Tutup modal & reset |
 | `getTypeBadgeClass(type)` | Warna badge: trial ungu, regular biru, private kuning |
 
@@ -192,7 +192,7 @@ Props: `classData` (lihat [classroomPayload](04-controller-backend.md#classroomp
 
 **Tipe lokal:** `AttendanceStatus` (`hadir`, `sakit`, `izin`, `tidak_hadir`, `belum`), `PmStatus` (`belum`, `terlaksana`, `lanjut`), `StageKey` (`lesson_plan`, `active`, `report`, `parent_meeting`).
 
-**State:** `openStage` (tahap yang terbuka, default sesuai status kelas), `roomOpen`, `classEnded`, `students`, `attendance`, `sessionHistory`, `reports`, `parentMeetings`, `isAddStudentOpen`, `newStudentName`, `isLessonSubmitting`, `lessonPlan`.
+**State:** `openStage` (tahap yang terbuka, default sesuai status kelas), `roomOpen`, `classEnded`, `attendance`, `sessionHistory`, `reports`, `parentMeetings`, `isLessonSubmitting`, `lessonPlan`.
 
 **Tampilan:** header judul kelas + kartu info (Teacher, Release Schedule, Level, Class Link), lalu 4 tahap accordion:
 
@@ -203,9 +203,15 @@ Props: `classData` (lihat [classroomPayload](04-controller-backend.md#classroomp
 | Start Report | Upload laporan per siswa |
 | Start Parent Meeting | Daftar PM per siswa (Lanjut / Belum PM / Class Ends) |
 
-**Fungsi:** `toggleStage`, `toggleCdev`, `handleLessonPlanSubmit`, `updateAttendance`, `addStudent` (modal "Add Student"), `attachReport`, `createParentMeeting`. Variabel `pendingPmCount` = jumlah PM yang masih `belum`.
+**Fungsi:** `toggleStage`, `toggleCdev`, `handleLessonPlanSubmit`, `updateAttendance`, `attachReport`, `createParentMeeting`. Variabel `pendingPmCount` = jumlah PM yang masih `belum`.
 
-> ⚠️ Selain lesson plan, **semua aksi di halaman ini hanya mengubah state lokal** (hilang saat refresh). Belum ada endpoint untuk absensi, laporan, siswa, atau parent meeting.
+Daftar peserta berasal dari pendaftaran. Admin dapat menyimpan tautan pertemuan HTTPS. Absensi, laporan dan parent meeting masih memakai state lokal.
+
+### Purchases
+
+- `Index.tsx` mengelola pemilihan mata pelajaran, tipe, level dan jadwal serta unggah bukti dan riwayat. Parameter `?course=` memilih mata pelajaran lanjutan.
+- `MyClasses.tsx` dan `Classroom.tsx` menampilkan daftar kelas siswa dan detail yang diizinkan server.
+- `Payments.tsx` menyediakan filter status, pratinjau bukti dan konfirmasi keputusan admin. Komponen dan tipe bersama ada di `shared.tsx`.
 
 Komponen kecil di file yang sama: `InfoCard`, `Field`, `TextAreaField`.
 
@@ -262,7 +268,7 @@ Props: `notifications`, `unreadCount`.
 
 ### `Setting/Index.tsx` — Pengaturan (`/settings`, admin)
 
-Props: `classTypes` (`[{type, max_student}]`).
+Props: `purchaseSettings` untuk formulir harga, jumlah sesi trial dan rekening serta `classTypes` (`[{type, max_student}]`).
 - State `values` (input per tipe) dan `isSaving`.
 - `typeDescriptions`: penjelasan tiap tipe kelas.
 - `handleSave` → `router.put('/settings/class-types', {settings: [...]})`.

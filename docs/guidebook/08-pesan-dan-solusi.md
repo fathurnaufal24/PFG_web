@@ -21,6 +21,10 @@ Arti pesan/error yang muncul dan cara mengatasinya.
 | *"This class already has a lesson plan."* | Lesson plan sudah pernah diisi | Tidak perlu diisi ulang |
 | Tanggal Set Time ditolak | Tanggal mulai hari ini atau sebelumnya | Pilih tanggal mulai besok atau setelahnya |
 | Gagal menyimpan profil (admin) | Kendala yang sudah diketahui pada penyimpanan profil admin | Laporkan ke pengembang ([detail](../teknis/08-catatan-dan-masalah.md#a-potensi-bug), butir A2) |
+| Trial sudah diambil | Batas sekali per mata pelajaran | Buka Kelas Saya atau lanjut ke Private atau Regular |
+| Pembayaran belum dibuka | Harga atau rekening belum lengkap | Hubungi admin sebelum transfer |
+| Kuota kelas sudah penuh | Kursi terisi atau ditahan untuk verifikasi | Pilih jadwal lain. Jika sudah transfer, hubungi admin |
+| Pembayaran ditolak | Ada masalah pada bukti | Periksa alasan di Pembelian Kelas lalu unggah ulang bukti yang benar |
 | Muncul halaman error (500) | Kesalahan di sisi server | Laporkan ke pengembang beserta langkah yang dilakukan |
 
 ---

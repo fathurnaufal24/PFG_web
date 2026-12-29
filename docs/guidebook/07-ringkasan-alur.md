@@ -15,6 +15,10 @@ Urutan langkah lintas peran beserta syarat tiap langkah.
 | 5 | Admin | Class Management → **Set Time** | Kelas di tahap Lesson Plan | Jadwal mingguan terbentuk |
 | 6 | Guru | Class Management → **Start Lesson Plan** | Jadwal sudah dibuat (langkah 5) | Kelas pindah ke tahap **Active** |
 | 7 | Guru | Class Management → klik baris kelas | Kelas sudah **Active** | Halaman detail kelas terbuka |
+| 8 | Siswa | Dashboard → Beli Kelas | Kelas aktif dengan guru dan jadwal mendatang | Pilih mata pelajaran dan tipe |
+| 9a | Siswa | Mulai Trial Gratis | Belum pernah trial pada mata pelajaran tersebut dan masih ada kursi | Kelas langsung terbuka. Setelah selesai, kembali ke langkah 8 untuk melanjutkan |
+| 9b | Siswa | Private atau Regular | Harga dan rekening tersedia, masih ada kursi | Pilih level dan jadwal, transfer, lalu unggah bukti |
+| 10 | Admin | Verifikasi Pembayaran | Bukti sudah dikirim | Persetujuan membuka akses. Jika ditolak, siswa bisa memperbaiki bukti selama pendaftaran terbuka |
 
 Langkah 2–4 dapat dilewati jika admin atau guru langsung membuat kelas lewat **Add Class**.
 

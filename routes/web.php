@@ -8,6 +8,7 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParentMeetingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RevenueController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ClassOfferingController;
@@ -49,10 +50,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/classmanagement/{classmanagement}', [ClassManagementController::class, 'show'])->name('classmanagement.show');
     Route::get('/classmanagement/{classmanagement}/edit', [ClassManagementController::class, 'edit'])->name('classmanagement.edit');
     Route::post('/classmanagement', [ClassManagementController::class, 'store'])->name('classmanagement.store');
-    Route::post('/classmanagement/{classmanagement}/approve', [ClassManagementController::class, 'approve'])
-        ->name('classmanagement.approve');
-    Route::post('/classmanagement/{classmanagement}/reject', [ClassManagementController::class, 'reject'])
-        ->name('classmanagement.reject');
     Route::post('/classmanagement/{classmanagement}/lesson-plan', [ClassManagementController::class, 'storeLessonPlan'])
         ->name('classmanagement.lesson-plan.store');
     Route::put('/classmanagement/{classmanagement}', [ClassManagementController::class, 'update'])->name('classmanagement.update');
@@ -64,19 +61,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/classmanagement/{classmanagement}/can-start-lesson', [ClassManagementController::class, 'canStartLessonPlan'])
         ->name('classmanagement.can-start-lesson');
 
-    // Student self-enrollment route
-    Route::post('/classmanagement/{classmanagement}/enroll', [ClassManagementController::class, 'enrollStudent'])
-        ->name('classmanagement.enroll');
-
-    // Teacher/Admin student management routes
-    Route::post('/classmanagement/{classmanagement}/students', [ClassManagementController::class, 'addStudent'])
-        ->name('classmanagement.students.add');
-    Route::post('/classmanagement/{classmanagement}/students/{student}/approve', [ClassManagementController::class, 'approveStudent'])
-        ->name('classmanagement.students.approve');
-    Route::post('/classmanagement/{classmanagement}/students/{student}/reject', [ClassManagementController::class, 'rejectStudent'])
-        ->name('classmanagement.students.reject');
-    Route::delete('/classmanagement/{classmanagement}/students/{student}', [ClassManagementController::class, 'removeStudent'])
-        ->name('classmanagement.students.remove');
+    Route::put('/classmanagement/{classmanagement}/meeting', [ClassManagementController::class, 'meeting'])->name('classmanagement.meeting');
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases');
+    Route::post('/purchases/{classmanagement}', [PurchaseController::class, 'store'])->name('purchases.store');
+    Route::get('/payments', [PurchaseController::class, 'payments'])->name('payments');
+    Route::get('/payments/{order}/proof', [PurchaseController::class, 'proof'])->name('payments.proof');
+    Route::post('/payments/{order}/review', [PurchaseController::class, 'review'])->name('payments.review');
+    Route::put('/settings/purchases', [SettingController::class, 'updatePurchases'])->name('settings.purchases');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
     Route::put('/settings/class-types', [SettingController::class, 'updateClassTypes'])->name('settings.class-types');
     Route::get('/revenue', [RevenueController::class, 'index'])->name('revenue');

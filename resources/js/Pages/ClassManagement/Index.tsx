@@ -41,6 +41,7 @@ interface Course {
 
 interface Props {
     classes: ClassData[];
+    trialSessions: number;
     tabs: TabData[];
     canCreate: boolean;
     canEdit: boolean;
@@ -48,7 +49,7 @@ interface Props {
     userRole?: string;
 }
 
-const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [], userRole }: Props) => {
+const ClassManagementIndex = ({ classes, trialSessions, tabs, canCreate, canEdit, courses = [], userRole }: Props) => {
     const [activeTab, setActiveTab] = useState("Lesson Plan");
     const [searchTerm, setSearchTerm] = useState("");
     const [typeFilter, setTypeFilter] = useState<'all' | 'trial' | 'regular' | 'private'>('all');
@@ -128,7 +129,7 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
     // --- Handlers untuk Class Management ---
     const handleDelete = (id: string, subject: string) => {
         if (confirm(`Are you sure you want to delete class "${subject}"?`)) {
-            router.delete(`/classmanagement/${id}`);
+            router.delete(`/classmanagement/${id}`, { onError: errors => alert(errors.error || "Gagal menghapus kelas.") });
         }
     };
 
@@ -197,7 +198,7 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
                 },
                 onError: (errors) => {
                     console.error('Validation errors:', errors);
-                    alert('Failed to update class. Please check your input.');
+                    alert(Object.values(errors)[0] || 'Gagal memperbarui kelas.');
                     setIsSubmitting(false);
                 }
             });
@@ -386,7 +387,7 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
             start_date: formattedDate,
             start_time: '09:00',
             start_this_week: false,
-            meeting_count: 10,
+            meeting_count: classItem?.type === 'trial' ? trialSessions : 10,
         });
         setIsSetTimeModalOpen(true);
     };
@@ -598,7 +599,7 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
                                         const isInactive = item.status_raw === 'inactive';
                                         const hasSchedule = item.has_schedule || false;
                                         const showLessonPlanButton = isTeacher && isInactive && activeTab === 'Lesson Plan';
-                                        const showSetTimeButton = isAdmin && isInactive;
+                                        const showSetTimeButton = isAdmin && (isInactive || (!hasSchedule && item.status_raw === 'active'));
 
                                         // Untuk guru di tab "Lesson Plan":
                                         // - Sebelum Set Time: baris tidak clickable (unclickable)
@@ -1090,7 +1091,7 @@ const ClassManagementIndex = ({ classes, tabs, canCreate, canEdit, courses = [],
                                         className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                     <p className="text-xs text-gray-400 mt-1">
-                                        Number of weekly meetings (default: 10)
+                                        Number of weekly meetings (trial up to {trialSessions})
                                     </p>
                                 </div>
 

@@ -33,6 +33,8 @@ php artisan test
 | admin can generate weekly schedules for a class | POST `/set-time` dengan 4 pertemuan jam 09:30 → 4 jadwal dibuat, jam & tanggal pertama benar |
 | assigned teacher can create one lesson plan and activate the class | Teacher membuat lesson plan → 1 lesson plan tersimpan, status kelas jadi `active` |
 
+**`tests/Feature/ClassManagement/PurchaseTest.php`** menguji trial gratis, batas sesi, akses detail, kuota, unggah privat, verifikasi, penolakan, unggah ulang, notifikasi dan pengaturan admin. Jalankan `php artisan test --filter PurchaseTest` dengan SQLite dalam memori dan disk lokal tiruan.
+
 ### Test bawaan Breeze
 
 | File | Yang diuji |
@@ -51,7 +53,6 @@ php artisan test
 ## Fitur yang Belum Punya Test
 
 - Class Offering (create, apply, approve, reject, auto-archive)
-- Notifikasi
-- Settings
-- Dashboard per role
+- Notifikasi di luar pembayaran
+- Dashboard admin dan guru
 - Pembuatan ID kelas & error ID duplikat

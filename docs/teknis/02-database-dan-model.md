@@ -191,6 +191,8 @@ Migration: `2026_05_22_083151_create_class_management_table.php`. Kelas yang sud
 | `pm` | Parent Meeting | `parent_meeting` |
 | `ended` | Class Ended | `ended` |
 
+Kolom `meeting_url` menampung tautan HTTPS dari admin. Migrasi kompatibilitas sebelum pembuatan `class_students` mengubah ID angka lama pada MySQL menjadi teks di `class_management`, `class_schedules` dan `lesson_plans`. Nilai lama tetap sama. Migrasi pembelian menyesuaikan kapasitas nol, nilai bawaan lama dan nilai di atas batas Private atau Regular. Rollback tidak mengubah kembali ID atau kapasitas.
+
 **Model `ClassManagement`**
 - `$table = 'class_management'`, `$incrementing = false`, `$keyType = 'string'` (karena ID berupa teks)
 - **Event `creating`** (di method `booted()`): sebelum disimpan, jika `id` kosong, ID dibuat dari `Course->subject` + `period` + `order`. Jika ID sudah dipakai → lempar `ValidationException` dengan pesan *"Class ID {id} sudah digunakan."* pada field `order`.
@@ -246,7 +248,19 @@ Migration: `2026_10_06_165925_create_class_students_table.php`. Tabel penghubung
 
 Unique: (`class_management_id`, `student_id`). Relasi: `classManagement()`, `student()`.
 
-> Tabel ini sudah dibaca oleh Dashboard student, tetapi **belum ada kode yang mengisinya** (route enroll/tambah siswa belum punya method di controller). Lihat [08-catatan](08-catatan-dan-masalah.md).
+Migrasi `2026_12_30_000000_add_class_purchases` menambahkan kolom berikut.
+
+| Kolom | Fungsi |
+|---|---|
+| `trial_course_id`, `trial_until` | Unik per pasangan siswa dan mata pelajaran trial. Tanggal terakhir akses dalam WIB |
+| `amount`, `proof_path`, `attempt`, `submitted_at` | Harga saat pengajuan awal, lokasi privat bukti terbaru, nomor unggahan dan waktu pengajuan |
+| `reviewed_by`, `reviewed_at`, `notes` | Admin pemeriksa, waktu keputusan dan alasan penolakan |
+
+`ClassStudent::hasAccess()` memeriksa status pendaftaran, status kelas dan batas trial. `Student::registrations()` memuat kelas beserta mata pelajaran, jadwal dan guru.
+
+### `purchase_settings` — Model `PurchaseSetting`
+
+Baris ID 1 menyimpan `trial_sessions` (bawaan 3), `private_price`, `regular_price` dalam rupiah serta `bank`, `account_number` dan `account_name`. Nomor rekening berupa teks agar nol di depan tetap tersimpan. Harga dan rekening awalnya kosong.
 
 ### `notifications` — Model `Notification`
 
@@ -272,7 +286,7 @@ Migration: `2026_10_10_000000_create_class_type_settings_table.php`. Migration i
 | Kolom | Tipe | Default dari migration |
 |-------|------|------------------------|
 | `type` | string, unique | `trial` / `regular` / `private` |
-| `max_student` | unsigned integer | 5 / 8 / 1 |
+| `max_student` | unsigned integer | 5 / 10 / 2 |
 
 Model:
 - Konstanta `TYPES = ['trial', 'regular', 'private']`

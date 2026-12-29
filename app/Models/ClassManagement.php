@@ -19,6 +19,9 @@ class ClassManagement extends Model
     protected static function booted(): void
     {
         static::creating(function (self $class) {
+            if (! $class->student) {
+                $class->student = ClassTypeSetting::maxStudentFor($class->type);
+            }
             if ($class->id) {
                 return;
             }
@@ -77,6 +80,24 @@ class ClassManagement extends Model
     public function hasSchedule()
     {
         return $this->schedules()->count() > 0;
+    }
+
+    public function capacity(): int
+    {
+        return min($this->student, ClassTypeSetting::LIMITS[$this->type] ?? 0);
+    }
+
+    public function classroomSummary(): array
+    {
+        return [
+            'id' => $this->id,
+            'course_id' => $this->course_id,
+            'subject' => $this->course->subject,
+            'type' => $this->type,
+            'level' => $this->level,
+            'teacher_name' => trim($this->teacher?->first_name.' '.$this->teacher?->last_name),
+            'schedule_at' => $this->schedules->sortBy('schedule_at')->first()?->schedule_at->format('d M Y, H:i').' WIB',
+        ];
     }
 
     public function classStudents()

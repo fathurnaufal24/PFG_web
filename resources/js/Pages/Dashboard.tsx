@@ -5,14 +5,14 @@ import { TeacherProps } from '@/types';
 import { Link } from '@inertiajs/react';
 
 interface StudentClassItem {
-    id: number;
+    id: string;
+    course_id: number;
     subject: string;
     level: number;
     type: string;
     teacher_name: string;
     schedule_at: string;
-    status: string;
-    session: number;
+
 }
 
 interface StudentDataProps {
@@ -20,6 +20,8 @@ interface StudentDataProps {
     name: string;
     enrolled_classes: StudentClassItem[];
     pending_classes: StudentClassItem[];
+    expired_trials: StudentClassItem[];
+    rejected_count: number;
     stats: {
         enrolled_count: number;
         pending_count: number;
@@ -74,10 +76,10 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                                     <BookOpen size={18} /> Lihat Kelas Saya
                                 </Link>
                                 <Link
-                                    href="/classoffering"
+                                    href="/purchases"
                                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-800/40 text-white font-medium text-sm border border-emerald-400/30 hover:bg-emerald-800/60 transition active:scale-95"
                                 >
-                                    Jelajahi Kelas Baru <ArrowRight size={16} />
+                                    Beli Kelas <ArrowRight size={16} />
                                 </Link>
                             </div>
                         </div>
@@ -106,7 +108,7 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                             <div>
                                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Konfirmasi</p>
                                 <h3 className="text-3xl font-black text-slate-800 mt-1">{studentData?.stats?.pending_count ?? 0}</h3>
-                                <p className="text-xs text-slate-400 mt-0.5">Pendaftaran kelas diajukan</p>
+                                <p className="text-xs text-slate-400 mt-0.5">Bukti transfer sedang diperiksa</p>
                             </div>
                         </div>
 
@@ -133,13 +135,23 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                         </div>
                     </div>
 
-                    {/* Pending classes notification banner if any */}
+                    {studentData?.expired_trials.map(item => (
+                        <div key={item.id} className="mb-6 rounded-2xl border border-emerald-200 bg-white p-5 text-slate-800">
+                            <h3 className="font-bold">Trial {item.subject} sudah selesai</h3>
+                            <Link href={'/purchases?course=' + item.course_id} className="text-sm font-semibold text-emerald-600">Lanjut ke Private atau Regular →</Link>
+                        </div>
+                    ))}
+                    {!!studentData?.rejected_count && (
+                        <Link href="/purchases" className="mb-6 block rounded-xl bg-rose-50 p-4 font-medium text-rose-800">
+                            {studentData.rejected_count} pembayaran ditolak. Cek alasan dan unggah ulang bukti →
+                        </Link>
+                    )}
                     {pendingClasses.length > 0 && (
                         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-8 flex items-start gap-3">
                             <AlertCircle className="text-amber-600 shrink-0 mt-0.5" size={20} />
                             <div>
                                 <h4 className="text-sm font-bold text-amber-900">
-                                    Anda memiliki {pendingClasses.length} pendaftaran kelas yang menunggu konfirmasi guru:
+                                    {pendingClasses.length} pembayaran menunggu verifikasi admin. <Link className="underline" href="/purchases">Lihat pembelian</Link>
                                 </h4>
                                 <ul className="text-xs text-amber-800 mt-1 list-disc list-inside space-y-0.5">
                                     {pendingClasses.map((p) => (
@@ -163,7 +175,7 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                                 href="/classmanagement"
                                 className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition"
                             >
-                                Kelola Kelas <ChevronRight size={16} />
+                                Kelas Saya <ChevronRight size={16} />
                             </Link>
                         </div>
 
@@ -177,10 +189,10 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                                     Kamu belum terdaftar di kelas manapun. Yuk pilih kelas favoritmu di katalog kelas.
                                 </p>
                                 <Link
-                                    href="/classoffering"
+                                    href="/purchases"
                                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-700 transition"
                                 >
-                                    Daftar Kelas Sekarang
+                                    Beli Kelas
                                 </Link>
                             </div>
                         ) : (
@@ -193,7 +205,7 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
                                                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
-                                                    Level {item.level}
+                                                    {item.type === 'trial' ? 'Gratis' : 'Level ' + item.level}
                                                 </span>
                                                 <span className="text-xs uppercase font-semibold text-slate-400 tracking-wider">
                                                     {item.type}
@@ -216,7 +228,7 @@ const Dashboard = ({ teacherData, studentData, stats, isAdmin, userRole, userNam
                                                 href={`/classmanagement/${item.id}`}
                                                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition"
                                             >
-                                                <Video size={16} /> Masuk Ruang Kelas
+                                                <Video size={16} /> Buka Kelas
                                             </Link>
                                         </div>
                                     </div>

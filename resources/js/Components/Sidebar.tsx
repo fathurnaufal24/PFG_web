@@ -1,8 +1,7 @@
-import logoPFG from './logo-sidebar.png';
 import {
   LayoutDashboard, Users, Wallet, Calendar,
   BookOpen, Gift, Bell, UserPlus, LogOut, X,
-  User, Settings
+  User, Settings, ShoppingBag, Receipt
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
@@ -43,7 +42,7 @@ const Sidebar = ({ isOpen, setIsOpen }: {isOpen: boolean; setIsOpen: React.Dispa
         { name: "Kelas Saya", icon: <Users size={20} />, path: "classmanagement" },
         { name: "Jadwal Saya", icon: <Calendar size={20} />, path: "schedule" },
         { name: "Modul Belajar", icon: <BookOpen size={20} />, path: "module" },
-        { name: "Class Offering", icon: <Gift size={20} />, path: "classoffering" },
+        { name: "Pembelian Kelas", icon: <ShoppingBag size={20} />, path: "purchases" },
         {
           name: "Notifications",
           icon: <Bell size={20} />,
@@ -65,7 +64,8 @@ const Sidebar = ({ isOpen, setIsOpen }: {isOpen: boolean; setIsOpen: React.Dispa
           badge: !isAdmin ? unreadCount : 0,
         },
         { name: "Parent Meeting", icon: <UserPlus size={20} />, path: "parentmeeting" },
-        ...(isAdmin ? [{ name: "Settings", icon: <Settings size={20} />, path: "settings" }] : []),
+        ...(isAdmin ? [{ name: "Verifikasi Pembayaran", icon: <Receipt size={20} />, path: "payments" },
+          { name: "Settings", icon: <Settings size={20} />, path: "settings" }] : []),
       ];
 
   // Ambil inisial nama untuk avatar
@@ -136,7 +136,7 @@ const Sidebar = ({ isOpen, setIsOpen }: {isOpen: boolean; setIsOpen: React.Dispa
         <nav className="space-y-1.5 flex-1 overflow-y-auto pr-1">
           {menus.map((menu) => {
             const isActive = route().current(menu.path);
-            const hasBadge = menu.badge && menu.badge > 0;
+            const hasBadge = !!menu.badge && menu.badge > 0;
 
             return (
               <Link

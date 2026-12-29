@@ -16,7 +16,7 @@ Arti istilah yang dipakai di aplikasi, tahapan kelas, dan apa saja yang boleh di
 | **Preferensi Jadwal** | Pilihan hari dan waktu mengajar yang disediakan admin di sebuah offering, mis. *Senin – Pagi*. Guru memilih salah satu saat melamar. |
 | **Deadline (Close Offering)** | Batas waktu melamar. Setelah lewat, offering otomatis diarsipkan. |
 | **Class Management** | Daftar kelas yang sudah memiliki guru, beserta tahapannya. |
-| **Tipe Kelas** | `Trial` (kelas percobaan), `Regular` (kelas kelompok), `Private` (kelas privat/satu siswa). |
+| **Tipe Kelas** | `Trial` (gratis sekali per mata pelajaran), `Regular` (maksimal 10 siswa), `Private` (maksimal 2 siswa). |
 | **Level, Period, Order** | Level = tingkat kelas. Period = periode. Order = urutan kelas dalam periode yang sama. |
 | **ID Kelas** | Kode unik kelas yang dibuat otomatis dari *course–period.order*, mis. `QV-2.1`. Di tabel tampil sebagai `QV – 2.1` (ditambah `– P1` untuk kelas trial). |
 | **Set Time** | Proses admin membuat jadwal pertemuan mingguan untuk sebuah kelas. |
@@ -52,7 +52,9 @@ PFG Portal memiliki tiga peran. Menu dan tombol yang tampil menyesuaikan peran a
 | Membuat, mengubah, menghapus class offering | ✅ | – | – |
 | Melamar class offering | – | ✅ | – |
 | Menerima/menolak lamaran guru | ✅ | – | – |
-| Melihat daftar kelas | Semua kelas | Hanya kelas sendiri | – |
+| Melihat daftar kelas | Semua kelas | Hanya kelas sendiri | Kelas terdaftar |
+| Mengambil trial dan membeli kelas | – | – | ✅ |
+| Mengatur harga, rekening dan memverifikasi pembayaran | ✅ | – | – |
 | Menambah kelas langsung | ✅ | ✅ (otomatis menjadi kelas sendiri) | – |
 | Mengubah dan menghapus kelas | ✅ | – | – |
 | Mengatur jadwal kelas (Set Time) | ✅ | – | – |

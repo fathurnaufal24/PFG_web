@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useMemo, useState } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
     ChevronDown,
@@ -10,7 +10,6 @@ import {
     Plus,
     Save,
     Video,
-    X,
 } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
@@ -47,7 +46,7 @@ interface ClassRoomData {
     schedule: string;
     level: number;
     type: string;
-    class_link: string;
+    class_link: string | null;
     room_name: string;
     status: StageKey | 'ended';
     status_raw: string;
@@ -136,19 +135,18 @@ const pmStatusLabel = (status: PmStatus) => {
 };
 
 export default function ClassManagementShow({ classData, userRole }: Props) {
+    const meeting = useForm({ meeting_url: classData.class_link ?? '' });
     const defaultStage: StageKey =
         classData.status === 'ended' ? 'parent_meeting' : classData.status;
 
     const [openStage, setOpenStage] = useState<StageKey | null>(defaultStage);
     const [roomOpen, setRoomOpen] = useState(false);
     const [classEnded, setClassEnded] = useState(classData.status === 'ended');
-    const [students, setStudents] = useState(classData.students);
+    const students = classData.students;
     const [attendance, setAttendance] = useState<Record<number, AttendanceStatus[]>>(classData.attendance);
     const [sessionHistory] = useState(classData.session_history);
     const [reports, setReports] = useState(classData.reports);
     const [parentMeetings, setParentMeetings] = useState(classData.parent_meetings);
-    const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
-    const [newStudentName, setNewStudentName] = useState('');
     const [isLessonSubmitting, setIsLessonSubmitting] = useState(false);
     const [lessonPlan, setLessonPlan] = useState<LessonPlanData>(
         classData.lesson_plan ?? {
@@ -204,33 +202,6 @@ export default function ClassManagementShow({ classData, userRole }: Props) {
             current[sessionIndex] = value;
             return { ...prev, [studentId]: current };
         });
-    };
-
-    const addStudent = (e: FormEvent) => {
-        e.preventDefault();
-        const name = newStudentName.trim();
-        if (!name) return;
-
-        const id = Date.now();
-        setStudents((prev) => [...prev, { id, name }]);
-        setAttendance((prev) => ({
-            ...prev,
-            [id]: classData.sessions.map(() => 'belum' as AttendanceStatus),
-        }));
-        setReports((prev) => [...prev, { student_id: id, student_name: name, file_name: null }]);
-        setParentMeetings((prev) => [
-            ...prev,
-            {
-                id,
-                student_id: id,
-                student_name: name,
-                date: '-',
-                review: '-',
-                status: 'belum',
-            },
-        ]);
-        setNewStudentName('');
-        setIsAddStudentOpen(false);
     };
 
     const attachReport = (studentId: number, fileName: string) => {
@@ -301,8 +272,8 @@ export default function ClassManagementShow({ classData, userRole }: Props) {
                         <InfoCard label="Level" value={String(classData.level)} />
                         <InfoCard
                             label="Class Link"
-                            value={classData.class_link}
-                            action={
+                            value={classData.class_link || 'Belum tersedia'}
+                            action={classData.class_link &&
                                 <a
                                     href={classData.class_link}
                                     target="_blank"
@@ -314,6 +285,22 @@ export default function ClassManagementShow({ classData, userRole }: Props) {
                             }
                         />
                     </div>
+
+                    {userRole === 'admin' && (
+                        <form className="mt-4" onSubmit={e => {
+                            e.preventDefault();
+                            meeting.put(route('classmanagement.meeting', classData.id), { preserveScroll: true });
+                        }}>
+                            <label htmlFor="meeting_url" className="text-sm font-medium text-slate-700">Tautan kelas untuk siswa</label>
+                            <div className="mt-1 flex flex-wrap gap-2">
+                                <input type="url" id="meeting_url" placeholder="https://…" className="min-w-0 flex-1 rounded-xl border-slate-200 bg-white text-slate-800"
+                                    value={meeting.data.meeting_url} onChange={e => meeting.setData('meeting_url', e.target.value)} />
+                                <button disabled={meeting.processing} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Simpan tautan</button>
+                            </div>
+                            {meeting.errors.meeting_url && <p className="text-rose-600">Gunakan tautan HTTPS yang valid.</p>}
+                            {meeting.recentlySuccessful && <p className="text-emerald-600">Tautan disimpan.</p>}
+                        </form>
+                    )}
 
                     <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -464,13 +451,7 @@ export default function ClassManagementShow({ classData, userRole }: Props) {
                                                 <div>
                                                     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                                         <h3 className="text-base font-bold text-slate-800">Attendance</h3>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setIsAddStudentOpen(true)}
-                                                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
-                                                        >
-                                                            <Plus size={16} /> Add Student
-                                                        </button>
+                                                        <span className="text-sm text-slate-500">{students.length} siswa terdaftar</span>
                                                     </div>
                                                     <div className="overflow-x-auto rounded-2xl border border-slate-200">
                                                         <table className="w-full min-w-[720px] text-left">
@@ -682,38 +663,6 @@ export default function ClassManagementShow({ classData, userRole }: Props) {
                 </div>
             </div>
 
-            {isAddStudentOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md rounded-3xl bg-white shadow-xl">
-                        <div className="flex items-center justify-between border-b border-gray-100 p-6">
-                            <h2 className="text-xl font-bold text-gray-800">Add Student</h2>
-                            <button type="button" onClick={() => setIsAddStudentOpen(false)} className="rounded-full p-2 hover:bg-gray-100">
-                                <X size={20} className="text-gray-500" />
-                            </button>
-                        </div>
-                        <form onSubmit={addStudent} className="space-y-4 p-6">
-                            <Field
-                                label="Student Name"
-                                value={newStudentName}
-                                onChange={setNewStudentName}
-                                placeholder="Nama siswa"
-                            />
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAddStudentOpen(false)}
-                                    className="rounded-xl border border-slate-300 px-5 py-2 text-slate-700"
-                                >
-                                    Cancel
-                                </button>
-                                <button type="submit" className="rounded-xl bg-emerald-500 px-5 py-2 font-bold text-white">
-                                    Simpan
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
         </AuthenticatedLayout>
     );
 }

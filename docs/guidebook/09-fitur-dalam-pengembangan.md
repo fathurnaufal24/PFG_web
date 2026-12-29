@@ -10,7 +10,6 @@ Fitur berikut sudah terlihat di aplikasi, tetapi **datanya masih contoh** atau b
 
 | Fitur | Kondisi saat ini |
 |-------|------------------|
-| Pendaftaran siswa ke kelas | Belum tersedia |
 | Absensi, laporan siswa, riwayat sesi, parent meeting di detail kelas | Data contoh; perubahan tidak tersimpan |
 | Perpindahan tahap Active → Report → Parent Meeting → Class Ended | Belum bisa dilakukan dari aplikasi |
 | Menu **Revenue** (riwayat gaji) | Tampilan contoh |

@@ -17,11 +17,11 @@ Admin menentukan berapa siswa maksimal untuk setiap tipe kelas. Nilai ini **otom
 > **Prasyarat:** Masuk sebagai admin.
 
 1. Buka menu **Settings**.
-2. Ubah angka untuk **Trial**, **Regular**, dan/atau **Private** (1–100).
+2. Ubah angka untuk **Trial** (1–100), **Regular** (1–10), atau **Private** (1–2).
 3. Klik **Save**.
 
 > **Catatan:**
-> - Nilai awal: Trial 5, Regular 8, Private 1.
+> - Nilai awal: Trial 5, Regular 10, Private 2.
 > - Perubahan **tidak** mengubah kapasitas kelas yang sudah ada. Kapasitas kelas lama hanya ikut diperbarui jika tipe kelasnya diganti.
 > - Sebaiknya atur Settings sebelum membuat offering atau kelas.
 
@@ -113,13 +113,13 @@ Langkah ini **wajib** dilakukan admin sebelum guru bisa mengisi lesson plan.
 
 > **Prasyarat:**
 > - Masuk sebagai admin.
-> - Kelas berada di tahap **Lesson Plan**.
+> - Kelas berada di tahap **Lesson Plan** atau kelas aktif belum memiliki jadwal.
 
 1. Di tab **Lesson Plan**, klik **Set Time** pada kelas yang dimaksud. (Jika jadwal sudah pernah dibuat, tombolnya bertuliskan **Edit Time**.)
 2. Periksa isian yang terisi otomatis:
    - **Tanggal mulai** — otomatis diisi hari terdekat sesuai pilihan guru.
    - **Jam mulai** — default 09:00.
-   - **Meeting Count** — jumlah pertemuan, default 10 (maksimal 20).
+   - **Meeting Count** — jumlah pertemuan, bawaan 10 untuk kelas berbayar dan mengikuti Settings untuk trial (maksimal 20).
 3. Ubah jika perlu, lalu simpan.
 
 Aplikasi membuat jadwal **mingguan**: pertemuan ke-1 di tanggal mulai, pertemuan ke-2 seminggu kemudian, dan seterusnya.
@@ -139,7 +139,24 @@ Aplikasi membuat jadwal **mingguan**: pertemuan ke-1 di tanggal mulai, pertemuan
 - **Mengubah:** klik ikon pensil (**Edit**), ubah data, lalu klik **Update Class**.
 - **Menghapus:** klik ikon tempat sampah (**Delete**), lalu konfirmasi. Jadwal dan lesson plan kelas ikut terhapus dan **tidak dapat dikembalikan**.
 
+Jika kelas memiliki riwayat pendaftaran, kelas tidak bisa dihapus dan mata pelajaran, tipe serta level terkunci. Jadwal terkunci selama ada peserta atau pembayaran yang menunggu verifikasi.
+
 > **Catatan:** Mengubah period atau order **tidak mengubah ID kelas** yang sudah ada.
+
+---
+
+## 10. Membuka pembelian dan memeriksa pembayaran
+
+**Prasyarat** — Masuk sebagai admin. Siapkan kelas dengan guru dan jadwal pertama yang belum dimulai. Guru harus menyimpan lesson plan agar kelas aktif.
+
+1. Di **Settings → Pembelian kelas**, atur jumlah pertemuan trial (bawaan 3, antara 1 dan 20) serta harga per tipe dalam rupiah. Isi nama bank, nomor rekening dan pemilik rekening, lalu klik **Simpan pengaturan pembelian**. Kosongkan harga untuk menutup pembelian baru pada tipe tersebut.
+2. Di detail **Class Management**, isi tautan HTTPS ruang kelas dan klik **Simpan tautan**. Gunakan ruang khusus per kelas. Jika penyedia pertemuan mendukung pembatasan peserta, atur juga hak akses di sana.
+3. Buka **Verifikasi Pembayaran**. Klik **Lihat bukti transfer**, lalu cocokkan nominal dan dana yang masuk dengan transaksi rekening.
+4. Klik **Setujui → Konfirmasi persetujuan** untuk membuka akses. Jika bukti bermasalah, pilih **Tolak**, tulis alasan dan klik **Konfirmasi penolakan**. Siswa menerima notifikasi. Penolakan melepaskan kursi.
+
+Trial langsung terbuka tanpa verifikasi. Perubahan harga dan jumlah pertemuan trial berlaku untuk pendaftaran baru.
+
+> 📘 **Detail teknis** — [Pembelian kelas](../teknis/06-alur-fitur.md#pembelian-kelas)
 
 ---
 

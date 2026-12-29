@@ -32,37 +32,37 @@ Keterangan kolom **Akses**:
 
 | Method | URL | Nama route | Handler | Akses (dicek di controller) |
 |--------|-----|-----------|---------|------------------------------|
-| GET | `/classmanagement` | `classmanagement` | `ClassManagementController@index` | admin: semua kelas; teacher: kelas miliknya; lainnya: kosong |
+| GET | `/classmanagement` | `classmanagement` | `ClassManagementController@index` | admin: semua kelas; teacher: kelas miliknya; student: riwayat kelas terdaftar |
 | GET | `/classmanagement/create` | `classmanagement.create` | `@create` | admin, teacher |
-| GET | `/classmanagement/{classmanagement}` | `classmanagement.show` | `@show` | admin; teacher pemilik kelas (dan status bukan `inactive`) |
+| GET | `/classmanagement/{classmanagement}` | `classmanagement.show` | `@show` | admin; teacher pemilik kelas (dan status bukan `inactive`), siswa dengan akses aktif |
 | GET | `/classmanagement/{classmanagement}/edit` | `classmanagement.edit` | `@edit` | admin |
 | POST | `/classmanagement` | `classmanagement.store` | `@store` | admin, teacher |
 | PUT | `/classmanagement/{classmanagement}` | `classmanagement.update` | `@update` | admin |
 | DELETE | `/classmanagement/{classmanagement}` | `classmanagement.destroy` | `@destroy` | admin |
 | POST | `/classmanagement/{classmanagement}/lesson-plan` | `classmanagement.lesson-plan.store` | `@storeLessonPlan` | teacher pemilik kelas |
 | POST | `/classmanagement/{classmanagement}/set-time` | `classmanagement.set-time` | `@setTime` | admin |
-| GET | `/classmanagement/{classmanagement}/schedule` | `classmanagement.schedule` | `@getSchedule` → **JSON** | login |
-| GET | `/classmanagement/{classmanagement}/can-start-lesson` | `classmanagement.can-start-lesson` | `@canStartLessonPlan` → **JSON** | login |
+| GET | `/classmanagement/{classmanagement}/schedule` | `classmanagement.schedule` | `@getSchedule` → **JSON** | admin atau guru pemilik kelas |
+| GET | `/classmanagement/{classmanagement}/can-start-lesson` | `classmanagement.can-start-lesson` | `@canStartLessonPlan` → **JSON** | admin atau guru pemilik kelas |
 
-### ⚠️ Route yang method-nya belum ada
+## Pembelian dan pembayaran
 
-Route berikut sudah didaftarkan, tetapi method-nya **tidak ada** di `ClassManagementController`. Jika dipanggil akan error 500 (*"Method does not exist"*):
+| Method | URL | Nama route | Handler | Akses |
+|---|---|---|---|---|
+| GET | `/purchases` | `purchases` | `PurchaseController@index` | siswa |
+| POST | `/purchases/{classmanagement}` | `purchases.store` | `PurchaseController@store` | siswa |
+| GET | `/payments` | `payments` | `PurchaseController@payments` | admin |
+| GET | `/payments/{order}/proof` | `payments.proof` | `PurchaseController@proof` | admin |
+| POST | `/payments/{order}/review` | `payments.review` | `PurchaseController@review` | admin |
+| PUT | `/settings/purchases` | `settings.purchases` | `SettingController@updatePurchases` | admin |
+| PUT | `/classmanagement/{classmanagement}/meeting` | `classmanagement.meeting` | `ClassManagementController@meeting` | admin |
 
-| Method | URL | Nama route | Method yang dicari |
-|--------|-----|-----------|--------------------|
-| POST | `/classmanagement/{classmanagement}/approve` | `classmanagement.approve` | `approve` |
-| POST | `/classmanagement/{classmanagement}/reject` | `classmanagement.reject` | `reject` |
-| POST | `/classmanagement/{classmanagement}/enroll` | `classmanagement.enroll` | `enrollStudent` |
-| POST | `/classmanagement/{classmanagement}/students` | `classmanagement.students.add` | `addStudent` |
-| POST | `/classmanagement/{classmanagement}/students/{student}/approve` | `classmanagement.students.approve` | `approveStudent` |
-| POST | `/classmanagement/{classmanagement}/students/{student}/reject` | `classmanagement.students.reject` | `rejectStudent` |
-| DELETE | `/classmanagement/{classmanagement}/students/{student}` | `classmanagement.students.remove` | `removeStudent` |
+`{order}` mengacu pada ID di `class_students`.
 
 ## Class Offering
 
 | Method | URL | Nama route | Handler | Akses |
 |--------|-----|-----------|---------|-------|
-| GET | `/classoffering` | `classoffering` | `ClassOfferingController@index` | login (tampilan beda untuk admin & teacher) |
+| GET | `/classoffering` | `classoffering` | `ClassOfferingController@index` | admin dan guru, siswa diarahkan ke /purchases |
 | POST | `/classoffering` | `classoffering.store` | `@store` | admin |
 | PUT | `/classoffering/{classOffering}` | `classoffering.update` | `@update` | admin |
 | DELETE | `/classoffering/{classOffering}` | `classoffering.destroy` | `@destroy` | admin |

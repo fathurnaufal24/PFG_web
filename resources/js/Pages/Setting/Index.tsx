@@ -1,24 +1,35 @@
 import React, { useState } from 'react';
 import { CheckCircle, Users } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { router, usePage } from '@inertiajs/react';
+import { router, usePage, useForm } from '@inertiajs/react';
 
 interface ClassTypeSetting {
     type: string;
     max_student: number;
 }
 
+const fields = {
+    trial_sessions: 'Jumlah pertemuan trial',
+    private_price: 'Harga Private (Rp)',
+    regular_price: 'Harga Regular (Rp)',
+    bank: 'Nama bank',
+    account_number: 'Nomor rekening',
+    account_name: 'Nama pemilik rekening',
+};
+type Field = keyof typeof fields;
 interface Props {
+    purchaseSettings: Record<Field, string | number | null>;
     classTypes: ClassTypeSetting[];
 }
 
 const typeDescriptions: Record<string, string> = {
     trial: 'Trial class for prospective students',
     regular: 'Regular group class',
-    private: 'One-on-one or private class',
+    private: 'Private class (max. 2 students)',
 };
 
-const SettingIndex = ({ classTypes }: Props) => {
+const SettingIndex = ({ classTypes, purchaseSettings }: Props) => {
+    const form = useForm(purchaseSettings);
     const pageProps = usePage().props as any;
     const flash = pageProps.flash;
     const [values, setValues] = useState<Record<string, string>>(
@@ -73,7 +84,7 @@ const SettingIndex = ({ classTypes }: Props) => {
                                 <input
                                     type="number"
                                     min="1"
-                                    max="100"
+                                    max={c.type === 'private' ? 2 : c.type === 'regular' ? 10 : 100}
                                     required
                                     value={values[c.type]}
                                     onChange={(e) => setValues({ ...values, [c.type]: e.target.value })}
@@ -92,6 +103,26 @@ const SettingIndex = ({ classTypes }: Props) => {
                             {isSaving ? 'Saving...' : 'Save'}
                         </button>
                     </div>
+                    {pageProps.errors?.settings && <p className="text-rose-600">{pageProps.errors.settings}</p>}
+                </form>
+                <form className="mt-6 rounded-2xl border bg-white p-6 text-slate-800 shadow-sm"
+                    onSubmit={e => { e.preventDefault(); form.put('/settings/purchases', { preserveScroll: true }); }}>
+                    <h2 className="font-bold">Pembelian kelas</h2>
+                    <p className="mt-1 text-sm text-slate-500">Trial gratis. Isi harga per tipe dan rekening agar siswa bisa membayar. Kosongkan harga untuk menutup pembelian baru untuk tipe tersebut.</p>
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                        {(Object.keys(fields) as Field[]).map(key => {
+                            const numeric = key === 'trial_sessions' || key.endsWith('_price');
+                            return <label className="text-sm font-medium" key={key}>{fields[key]}
+                                <input className="mt-1 block w-full rounded-xl border-slate-200 bg-white" type={numeric ? 'number' : 'text'}
+                                    required={key === 'trial_sessions'} min={numeric ? 1 : undefined} max={key === 'trial_sessions' ? 20 : undefined}
+                                    inputMode={key === 'account_number' ? 'numeric' : undefined}
+                                    value={form.data[key] ?? ''} onChange={e => form.setData(key, e.target.value)} />
+                                <span className="text-xs text-rose-600">{form.errors[key]}</span>
+                            </label>;
+                        })}
+                    </div>
+                    <button disabled={form.processing} className="mt-5 rounded-xl bg-emerald-600 px-5 py-2 font-semibold text-white">Simpan pengaturan pembelian</button>
+                    {form.recentlySuccessful && <span className="ml-3 text-emerald-600">Tersimpan</span>}
                 </form>
             </div>
         </AuthenticatedLayout>

@@ -28,7 +28,7 @@ File: `app/Http/Controllers/ClassManagementController.php`. Mengelola kelas (tab
 
 ### `index()`
 
-- **Akses:** semua user login. Admin melihat semua kelas; teacher hanya kelas dengan `teacher_id` miliknya; user lain (mis. student) mendapat daftar kosong (`whereRaw('1 = 0')`).
+- **Akses:** semua user login. Admin melihat semua kelas; teacher hanya kelas dengan `teacher_id` miliknya; student menerima `Purchases/MyClasses` berisi kelas terdaftar dan status akses.
 - Memuat relasi `course`, `teacher.user`, `schedules`.
 - Setiap kelas diubah menjadi array untuk frontend:
 
@@ -91,7 +91,7 @@ Hanya admin. Memanggil `show()`.
 
 ### `show(ClassManagement $classmanagement)`
 
-- **Akses:** admin bebas. Teacher hanya kelas miliknya (selain itu 403). Jika status masih `inactive`, teacher di-redirect ke daftar kelas dengan pesan error: *"Kelas masih dalam tahap Lesson Plan…"*.
+- **Akses:** Siswa terdaftar dengan akses aktif menerima `Purchases/Classroom` berisi jadwal yang diizinkan dan tautan kelas. Selain itu siswa mendapat 403. Admin bebas. Teacher hanya kelas miliknya (selain itu 403). Jika status masih `inactive`, teacher di-redirect ke daftar kelas dengan pesan error: *"Kelas masih dalam tahap Lesson Plan…"*.
 - Memuat `course`, `teacher.user`, `lessonPlan`, `schedules`.
 - **Render:** `ClassManagement/Show` dengan props `classData` (dari `classroomPayload()`), `canEdit`, `userRole`.
 
@@ -106,15 +106,15 @@ Menyusun data untuk halaman detail kelas. Isinya:
 | `status` / `status_raw` | Database | `status` berupa key: lesson_plan, active, report, parent_meeting, ended |
 | `lesson_plan` | Database | `{cdev, model, method, purpose, output, outcome}` atau `null` |
 | `sessions` | Database | Dari `class_schedules` (`{id, label: "Session N", datetime}`). Jika belum ada jadwal tapi `session` > 0, tanggal dihitung mingguan dari `schedule_at`. |
-| `class_link` | **Dummy** | `https://meet.pfg.id/{slug judul}` |
+| `class_link` | Database | `meeting_url` dari admin melalui `meeting()` |
 | `room_name`, `main_alias` | **Dummy** | `PFG-{id}`, judul |
-| `students` | **Dummy** | 2 siswa tetap: Muhammad Al-Fatih, Reza Alfian |
-| `attendance` | **Dummy** | Absensi contoh (hadir/sakit/izin/tidak_hadir/belum) |
+| `students` | Database | Peserta berstatus `enrolled` |
+| `attendance` | **Dummy** | Nilai awal belum diisi |
 | `session_history` | **Dummy** | 2 riwayat sesi (durasi +70 menit, link rekaman `youtube.com`) |
 | `reports` | **Dummy** | Laporan per siswa (belum ada file) |
 | `parent_meetings` | **Dummy** | Data PM per siswa, status `belum` |
 
-Komentar di kode: *"Dummy classroom payload for Teacher Portal slides 7-12. Real persistence can replace these arrays later."*
+Kelas dengan riwayat pendaftaran mengunci mata pelajaran, tipe dan level.
 
 ### `update(Request $request, ClassManagement $classmanagement)`
 
@@ -126,7 +126,7 @@ Komentar di kode: *"Dummy classroom payload for Teacher Portal slides 7-12. Real
 
 ### `destroy(ClassManagement $classmanagement)`
 
-Admin saja. Menghapus kelas (jadwal, lesson plan, dan class_students ikut terhapus karena cascade). Redirect dengan "Class deleted successfully".
+Admin saja. Penghapusan ditolak bila ada riwayat pendaftaran. Jika diizinkan, jadwal dan lesson plan ikut terhapus. Redirect dengan "Class deleted successfully".
 
 ### `storeLessonPlan(Request $request, ClassManagement $classmanagement)`
 
@@ -140,9 +140,9 @@ Admin saja. Menghapus kelas (jadwal, lesson plan, dan class_students ikut terhap
 ### `setTime(Request $request, ClassManagement $classmanagement)`
 
 - **Akses:** admin.
-- **Validasi:** `start_date` (wajib, setelah sekarang), `start_time` (wajib, format `HH:MM`), `meeting_count` (opsional, 1–20, default 10), `start_this_week` (boolean — divalidasi tapi tidak dipakai).
+- **Validasi:** `start_date` (wajib, setelah sekarang), `start_time` (wajib, format `HH:MM`), `meeting_count` (opsional, 1–20, bawaan mengikuti Settings untuk trial dan 10 untuk lainnya), `start_this_week` (boolean — divalidasi tapi tidak dipakai).
 - Proses:
-  1. Hapus semua jadwal lama kelas ini.
+  1. Tolak perubahan jika ada pendaftaran pending atau enrolled. Jika diizinkan, hapus jadwal lama.
   2. Buat `meeting_count` baris `class_schedules`, satu per minggu mulai `start_date` jam `start_time`.
   3. Update kelas: `schedule_at` = pertemuan pertama, `session` = `meeting_count`.
 - **Hasil:** redirect dengan "{N} weekly meeting schedules created successfully!"
@@ -163,11 +163,19 @@ Admin saja. Menghapus kelas (jadwal, lesson plan, dan class_students ikut terhap
 
 ---
 
+## PurchaseController
+
+- `index` menyajikan mata pelajaran, kelas dengan guru dan jadwal mendatang, sisa kursi, rekening serta riwayat siswa yang login.
+- `store` mengunci baris siswa dan kelas dalam transaksi. Trial langsung terdaftar. Untuk pembayaran, server mengecek harga dan menyimpan bukti privat sebelum membuat atau memperbarui pengajuan.
+- `payments`, `proof` dan `review` khusus admin. Hanya unggahan terbaru berstatus pending dapat diputuskan. Penolakan memerlukan alasan. Keputusan dan notifikasi disimpan dalam transaksi.
+
 ## ClassOfferingController
 
 File: `app/Http/Controllers/ClassOfferingController.php`. Mengelola penawaran kelas dan lamaran guru.
 
 ### `index()`
+
+Siswa dialihkan ke `/purchases`. Untuk peran lain berlaku langkah berikut.
 
 1. Memanggil `autoArchiveOfferings()` → semua offering yang `close_offering`-nya sudah lewat langsung di-set `is_archived = true`.
 2. Mengambil offering:
@@ -256,7 +264,7 @@ File: `app/Http/Controllers/DashboardController.php`. Method `index()` mengirim 
 |------|---------------------|
 | admin | `isAdmin = true`, `stats = {totalClasses, totalTeachers, totalStudents}` (hitungan tabel) |
 | teacher | `teacherData` = profil teacher (termasuk `first_name`, `performance`) |
-| student | `studentData`: `id`, `name`, `enrolled_classes` (pivot status `enrolled`), `pending_classes` (pivot `pending`), `stats` = `{enrolled_count, pending_count, next_schedule}`. `next_schedule` = jadwal terdekat dari kelas yang diikuti (`subject`, `meeting_number`, `date`). |
+| student | `studentData`: `id`, `name`, `enrolled_classes` (akses aktif saja), `pending_classes` (pivot `pending`), `stats` = `{enrolled_count, pending_count, next_schedule}`. `next_schedule` = jadwal terdekat dari kelas yang diikuti (`subject`, `meeting_number`, `date`). |
 
 Props yang selalu dikirim: `teacherData`, `studentData`, `stats`, `isAdmin`, `userRole`, `userName`.
 
@@ -281,8 +289,9 @@ File: `app/Http/Controllers/SettingController.php`. Semua method hanya untuk adm
 
 | Method | Fungsi |
 |--------|--------|
-| `index()` | Kirim `classTypes = [{type, max_student}]` untuk 3 tipe kelas → render `Setting/Index` |
-| `updateClassTypes(Request)` | Validasi `settings[]` (`type` harus salah satu `TYPES`, `max_student` 1–100), simpan dengan `updateOrCreate`. Pesan: "Settings saved. New classes will use these limits." |
+| `index()` | Kirim `purchaseSettings` dan `classTypes = [{type, max_student}]` untuk 3 tipe kelas → render `Setting/Index` |
+| `updatePurchases(Request)` | Simpan batas trial 1–20, harga dan rekening. Rekening wajib jika ada harga. |
+| `updateClassTypes(Request)` | Validasi `settings[]` (`type` harus salah satu `TYPES`, trial 1–100, private 1–2, regular 1–10), simpan dengan `updateOrCreate`. Pesan: "Settings saved. New classes will use these limits." |
 
 Perubahan hanya berlaku untuk kelas/offering **baru** (atau saat tipe kelas diubah). Kelas lama tidak ikut berubah.
 

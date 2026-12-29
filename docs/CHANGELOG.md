@@ -18,6 +18,15 @@ Tanda **(Admin)**, **(Teacher)**, atau **(Student)** menunjukkan peran yang terd
 
 ---
 
+## 30 Desember 2026 — Trial gratis dan pembelian kelas
+
+- ✨ **New (Student)** — Pilih **Beli Kelas** di dashboard atau **Pembelian Kelas** di menu samping. Coba trial gratis sekali per mata pelajaran atau langsung pilih level dan jadwal Private atau Regular.
+- ✨ **New (Student)** — Unggah bukti transfer, pantau hasil verifikasi dan buka kelas yang disetujui di **Kelas Saya**. Jika ditolak, lihat alasan dan unggah ulang selama kursi tersedia.
+- ✨ **New (Admin)** — Atur harga, rekening, jumlah pertemuan trial dan tautan ruang kelas. Periksa bukti melalui **Verifikasi Pembayaran**.
+- 🔄 **Changed (Teacher)** — Daftar peserta kelas mengikuti data pendaftaran.
+- 🔄 **Changed** — Kapasitas maksimal Private 2 siswa dan Regular 10 siswa.
+- 🛠️ **Technical** — Jalankan `php artisan migrate`. Bukti transfer disimpan di penyimpanan privat.
+
 ## 12 November 2026 — Tema gelap & terang
 
 - ✨ **New:** Tema gelap dan terang. Secara bawaan tampilan mengikuti tema perangkat (OS/browser), dan Anda bisa memilih sendiri **Sistem**, **Terang**, atau **Gelap** lewat pilihan tema di menu samping (dan di halaman lupa/reset kata sandi). Pilihan diingat di browser.
