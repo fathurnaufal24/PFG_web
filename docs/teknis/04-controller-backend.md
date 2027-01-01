@@ -289,15 +289,10 @@ File: `app/Http/Controllers/SettingController.php`. Semua method hanya untuk adm
 
 | Method | Fungsi |
 |--------|--------|
-<<<<<<< HEAD
-| `index()` | Kirim `purchaseSettings` dan `classTypes = [{type, max_student}]` untuk 3 tipe kelas → render `Setting/Index` |
-| `updatePurchases(Request)` | Simpan batas trial 1–20, harga dan rekening. Rekening wajib jika ada harga. |
+| `index()` | Kirim `classTypes = [{type, max_student}]` untuk 3 tipe kelas, `purchaseSettings`, dan `offeringTimes = [{period, times}]` untuk 4 periode waktu → render `Setting/Index` |
 | `updateClassTypes(Request)` | Validasi `settings[]` (`type` harus salah satu `TYPES`, trial 1–100, private 1–2, regular 1–10), simpan dengan `updateOrCreate`. Pesan: "Settings saved. New classes will use these limits." |
-=======
-| `index()` | Kirim `classTypes = [{type, max_student}]` untuk 3 tipe kelas dan `offeringTimes = [{period, times}]` untuk 4 periode waktu → render `Setting/Index` |
-| `updateClassTypes(Request)` | Validasi `settings[]` (`type` harus salah satu `TYPES`, `max_student` 1–100), simpan dengan `updateOrCreate`. Pesan: "Settings saved. New classes will use these limits." |
+| `updatePurchases(Request)` | Simpan batas trial 1–20, harga dan rekening. Rekening wajib jika ada harga. |
 | `updateOfferingTimes(Request)` | Validasi `periods[]` (`period` harus salah satu `PERIODS`, `times.*` format 24 jam `HH:MM`), normalisasi (unik & urut) lalu simpan dengan `updateOrCreate`. Pesan: "Offering time options saved." |
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 
 Perubahan hanya berlaku untuk kelas/offering **baru** (atau saat tipe kelas diubah). Kelas lama tidak ikut berubah.
 

@@ -34,14 +34,9 @@ Opsi jam yang disimpan di sini akan muncul di dropdown jam (format 24 jam) saat 
 4. Klik **Save**.
 
 > **Catatan:**
-<<<<<<< HEAD
-> - Nilai awal: Trial 5, Regular 10, Private 2.
-> - Perubahan **tidak** mengubah kapasitas kelas yang sudah ada. Kapasitas kelas lama hanya ikut diperbarui jika tipe kelasnya diganti.
-=======
-> - Nilai awal kapasitas: Trial 5, Regular 8, Private 1.
+> - Nilai awal kapasitas: Trial 5, Regular 10, Private 2.
 > - Opsi jam bawaan: Pagi (`08:00`, `09:00`, `10:00`), Siang (`12:00`, `13:00`, `14:00`), Sore (`15:00`, `16:00`, `17:00`), Malam (`19:00`, `20:00`).
 > - Perubahan kapasitas **tidak** mengubah kapasitas kelas yang sudah ada. Kapasitas kelas lama hanya ikut diperbarui jika tipe kelasnya diganti.
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 > - Sebaiknya atur Settings sebelum membuat offering atau kelas.
 
 > 📘 **Detail teknis:** [SettingController](../teknis/04-controller-backend.md#settingcontroller) · [Tabel class_type_settings](../teknis/02-database-dan-model.md#class_type_settings--model-classtypesetting) · [Tabel offering_time_settings](../teknis/02-database-dan-model.md#offering_time_settings--model-offeringtimesetting)
@@ -137,13 +132,8 @@ Langkah ini **wajib** dilakukan admin sebelum guru bisa mengisi lesson plan.
 1. Di tab **Lesson Plan**, klik **Set Time** pada kelas yang dimaksud. (Jika jadwal sudah pernah dibuat, tombolnya bertuliskan **Edit Time**.)
 2. Periksa isian yang terisi otomatis:
    - **Tanggal mulai** — otomatis diisi hari terdekat sesuai pilihan guru.
-<<<<<<< HEAD
-   - **Jam mulai** — default 09:00.
-   - **Meeting Count** — jumlah pertemuan, bawaan 10 untuk kelas berbayar dan mengikuti Settings untuk trial (maksimal 20).
-=======
    - **Jam mulai** — otomatis mengikuti jam pilihan guru (jika ada), atau default 09:00.
-   - **Meeting Count** — jumlah pertemuan, default 10 (maksimal 20).
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
+   - **Meeting Count** — jumlah pertemuan, bawaan 10 untuk kelas berbayar dan mengikuti Settings untuk trial (maksimal 20).
 3. Ubah jika perlu, lalu simpan.
 
 Aplikasi membuat jadwal **mingguan**: pertemuan ke-1 di tanggal mulai, pertemuan ke-2 seminggu kemudian, dan seterusnya.

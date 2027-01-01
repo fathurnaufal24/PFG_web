@@ -169,11 +169,7 @@ Props: `classes`, `tabs`, `canCreate`, `canEdit`, `courses`, `userRole` (lihat [
 | `handleSetTimeSubmit` | `router.post('/classmanagement/{id}/set-time')` |
 | `openCreateModal`, `openEditModal`, `closeModal` | Buka/tutup modal kelas |
 | `openLessonPlanModal(classId)` | Jika belum ada jadwal → tampilkan `showNoScheduleModal`, jika sudah → buka form lesson plan |
-<<<<<<< HEAD
-| `openSetTimeModal(classId)` | Hitung tanggal default dari `preferred_day` (hari terdekat berikutnya; jika hari ini & sudah lewat jam 12, minggu depan), jam default 09:00, jumlah pertemuan mengikuti Settings untuk trial dan 10 untuk lainnya |
-=======
-| `openSetTimeModal(classId)` | Hitung tanggal default dari `preferred_day` (hari terdekat berikutnya; jika hari ini & sudah lewat jam 12, minggu depan), jam default diambil dari jam 24-jam di `preferred_time` (fallback `09:00`), 10 pertemuan |
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
+| `openSetTimeModal(classId)` | Hitung tanggal default dari `preferred_day` (hari terdekat berikutnya; jika hari ini & sudah lewat jam 12, minggu depan), jam default diambil dari jam 24-jam di `preferred_time` (fallback `09:00`), jumlah pertemuan mengikuti Settings untuk trial dan 10 untuk lainnya |
 | `closeLessonPlanModal`, `closeSetTimeModal` | Tutup modal & reset |
 | `getTypeBadgeClass(type)` | Warna badge: trial ungu, regular biru, private kuning |
 
@@ -272,16 +268,11 @@ Props: `notifications`, `unreadCount`.
 
 ### `Setting/Index.tsx` — Pengaturan (`/settings`, admin)
 
-<<<<<<< HEAD
-Props: `purchaseSettings` untuk formulir harga, jumlah sesi trial dan rekening serta `classTypes` (`[{type, max_student}]`).
-- State `values` (input per tipe) dan `isSaving`.
-- `typeDescriptions`: penjelasan tiap tipe kelas.
-=======
-Props: `classTypes` (`[{type, max_student}]`), `offeringTimes` (`[{period, times}]`).
+Props: `classTypes` (`[{type, max_student}]`), `purchaseSettings`, `offeringTimes` (`[{period, times}]`).
 - State kapasitas kelas: `values` (input per tipe) dan `isSaving`.
+- Form pembelian kelas: `useForm(purchaseSettings)` → `form.put('/settings/purchases')` untuk harga, jumlah sesi trial dan rekening.
 - State opsi jam offering: `timesByPeriod`, `draftTime` (dropdown jam `00`–`23` & menit kelipatan 5), `isSavingTimes`.
 - `typeDescriptions`: penjelasan tiap tipe kelas; `periodMeta`: label Pagi/Siang/Sore/Malam & jam default picker.
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 - `handleSave` → `router.put('/settings/class-types', {settings: [...]})`.
 - `handleSaveTimes` → `router.put('/settings/offering-times', {periods: [...]})`.
 

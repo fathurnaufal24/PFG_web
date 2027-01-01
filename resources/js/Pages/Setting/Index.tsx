@@ -8,7 +8,6 @@ interface ClassTypeSetting {
     max_student: number;
 }
 
-<<<<<<< HEAD
 const fields = {
     trial_sessions: 'Jumlah pertemuan trial',
     private_price: 'Harga Private (Rp)',
@@ -18,13 +17,12 @@ const fields = {
     account_name: 'Nama pemilik rekening',
 };
 type Field = keyof typeof fields;
-=======
+
 interface OfferingTimeSetting {
     period: string;
     times: string[];
 }
 
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 interface Props {
     purchaseSettings: Record<Field, string | number | null>;
     classTypes: ClassTypeSetting[];
@@ -37,10 +35,6 @@ const typeDescriptions: Record<string, string> = {
     private: 'Private class (max. 2 students)',
 };
 
-<<<<<<< HEAD
-const SettingIndex = ({ classTypes, purchaseSettings }: Props) => {
-    const form = useForm(purchaseSettings);
-=======
 const periodMeta: Record<string, { label: string; subtitle: string; defaultHour: string }> = {
     Morning: { label: 'Pagi', subtitle: 'Morning', defaultHour: '09' },
     Afternoon: { label: 'Siang', subtitle: 'Afternoon', defaultHour: '12' },
@@ -51,8 +45,8 @@ const periodMeta: Record<string, { label: string; subtitle: string; defaultHour:
 const hourChoices = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const minuteChoices = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
 
-const SettingIndex = ({ classTypes, offeringTimes }: Props) => {
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
+const SettingIndex = ({ classTypes, purchaseSettings, offeringTimes }: Props) => {
+    const form = useForm(purchaseSettings);
     const pageProps = usePage().props as any;
     const flash = pageProps.flash;
     const errors = (pageProps.errors || {}) as Record<string, string>;

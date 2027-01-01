@@ -84,11 +84,7 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 ### 6. Admin Set Time (membuat jadwal)
 
 - Di tab Lesson Plan, admin klik **Set Time** pada kelas `inactive`.
-<<<<<<< HEAD
-- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default 09:00. Trial mengikuti Settings, lainnya 10 pertemuan.
-=======
-- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default diambil dari jam pada `preferred_time` (jika ada, fallback `09:00`); 10 pertemuan.
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
+- Tanggal default = hari terdekat sesuai `preferred_day` pilihan guru; jam default diambil dari jam pada `preferred_time` (jika ada, fallback `09:00`). Trial mengikuti Settings, lainnya 10 pertemuan.
 - Admin bisa mengubah tanggal mulai, jam, dan jumlah pertemuan (1–20).
 - Sistem membuat jadwal **mingguan** di `class_schedules` (jadwal lama dihapus jika Set Time diulang).
 - **Kode:** `openSetTimeModal` / `handleSetTimeSubmit` → `ClassManagementController@setTime`.
@@ -130,16 +126,11 @@ ID kelas dibuat otomatis: **`{kode course}-{period}.{order}`**, contoh `QV-2.1`.
 ## Settings (maks. siswa & opsi jam offering)
 
 - Hanya admin, menu **Settings** di Sidebar.
-<<<<<<< HEAD
 - Mengatur kapasitas siswa untuk tipe trial (default 5), regular (10), private (2).
-- Nilai dipakai saat membuat kelas/offering baru, atau saat tipe kelas diubah. Kelas lama tidak ikut berubah.
-- **Kode:** `ClassTypeSetting`, `SettingController`, `Setting/Index.tsx`.
-=======
-- Mengatur kapasitas siswa untuk tipe trial (default 5), regular (8), private (1).
+- Mengatur jumlah pertemuan trial, harga per tipe (Private/Regular), dan rekening pembayaran.
 - Mengatur opsi jam (format 24 jam) untuk masing-masing periode waktu Class Offering: Pagi (`Morning`), Siang (`Afternoon`), Sore (`Evening`), dan Malam (`Night`).
 - Nilai kapasitas dipakai saat membuat kelas/offering baru, atau saat tipe kelas diubah. Kelas lama tidak ikut berubah.
-- **Kode:** `ClassTypeSetting`, `OfferingTimeSetting`, `SettingController`, `Setting/Index.tsx`.
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
+- **Kode:** `ClassTypeSetting`, `PurchaseSetting`, `OfferingTimeSetting`, `SettingController`, `Setting/Index.tsx`.
 
 ## Dashboard per Role
 

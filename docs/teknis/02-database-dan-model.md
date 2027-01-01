@@ -248,7 +248,6 @@ Migration: `2026_10_06_165925_create_class_students_table.php`. Tabel penghubung
 
 Unique: (`class_management_id`, `student_id`). Relasi: `classManagement()`, `student()`.
 
-<<<<<<< HEAD
 Migrasi `2026_12_30_000000_add_class_purchases` menambahkan kolom berikut.
 
 | Kolom | Fungsi |
@@ -262,9 +261,6 @@ Migrasi `2026_12_30_000000_add_class_purchases` menambahkan kolom berikut.
 ### `purchase_settings` — Model `PurchaseSetting`
 
 Baris ID 1 menyimpan `trial_sessions` (bawaan 3), `private_price`, `regular_price` dalam rupiah serta `bank`, `account_number` dan `account_name`. Nomor rekening berupa teks agar nol di depan tetap tersimpan. Harga dan rekening awalnya kosong.
-=======
-> Tabel ini sudah dibaca oleh Dashboard student dan diisi data contoh oleh `UserSeeder`, tetapi **belum ada endpoint/UI** untuk mendaftarkan siswa ke kelas (route enroll/tambah siswa belum punya method di controller). Lihat [08-catatan](08-catatan-dan-masalah.md).
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 
 ### `notifications` — Model `Notification`
 

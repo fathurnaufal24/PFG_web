@@ -18,7 +18,6 @@ Tanda **(Admin)**, **(Teacher)**, atau **(Student)** menunjukkan peran yang terd
 
 ---
 
-<<<<<<< HEAD
 ## 30 Desember 2026 — Trial gratis dan pembelian kelas
 
 - ✨ **New (Student)** — Pilih **Beli Kelas** di dashboard atau **Pembelian Kelas** di menu samping. Coba trial gratis sekali per mata pelajaran atau langsung pilih level dan jadwal Private atau Regular.
@@ -27,7 +26,7 @@ Tanda **(Admin)**, **(Teacher)**, atau **(Student)** menunjukkan peran yang terd
 - 🔄 **Changed (Teacher)** — Daftar peserta kelas mengikuti data pendaftaran.
 - 🔄 **Changed** — Kapasitas maksimal Private 2 siswa dan Regular 10 siswa.
 - 🛠️ **Technical** — Jalankan `php artisan migrate`. Bukti transfer disimpan di penyimpanan privat.
-=======
+
 ## 15 Desember 2026 — Pengaturan jam preferensi Class Offering
 
 - ✨ **New (Admin):** Pengaturan opsi jam (format 24 jam) untuk masing-masing periode waktu (**Pagi**, **Siang**, **Sore**, **Malam**) di halaman **Settings**.
@@ -35,7 +34,6 @@ Tanda **(Admin)**, **(Teacher)**, atau **(Student)** menunjukkan peran yang terd
 - ⚡ **Improved:** Jam yang dipilih tampil di kartu offering, daftar pelamar, modal lamaran guru, serta otomatis menjadi jam awal bawaan pada **Set Time** di Class Management setelah guru disetujui.
 - 🛠️ **Technical:** Tabel baru `offering_time_settings`, jalankan `php artisan migrate`. Seluruh database seeder (`CourseSeeder`, `UserSeeder`, `ClassOfferingSeeder`, `ClassManagementSeeder`) diselaraskan dengan skema & alur controller terbaru dan dibuat idempoten; `TeacherSeeder` kosong dihapus.
   File utama: `OfferingTimeSetting.php`, `SettingController.php`, `ClassOfferingController.php`, `UserSeeder.php`
->>>>>>> 2e9315733b12b6a1daef0c7493d7364617687664
 
 ## 12 November 2026 — Tema gelap & terang
 
